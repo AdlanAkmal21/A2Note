@@ -1,0 +1,25 @@
+{
+  "name": "NoteFlow \u2014 Smart Personal Notes",
+  "short_name": "NoteFlow",
+  "description": "Bilingual hybrid smart notes PWA with rule-based auto-sorting, optional AI organise, checklists, threaded follow-ups, and GitHub sync.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FB",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
