@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta id="meta-theme-color" name="theme-color" content="#f8fafc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NoteFlow" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>NoteFlow</title>
+
+  <!-- Google Fonts: Inter (matching Adlan & Azfa's Funds) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & PROFILE ACCENTS (Adlan Blue | Azfa Pink | Dark Mode)
+       ========================================================================== */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --primary-glow: rgba(37, 99, 235, 0.22);
+      --hero-grad: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
+
+      --adlan: #2563eb;
+      --adlan-bg: #eff6ff;
+      --azfa: #ff2a93;
+      --azfa-bg: #fff0f7;
+
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 26px -4px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+      --radius-sm: 14px;
+    }
+
+    body.theme-azfa {
+      --primary: #ff2a93;
+      --primary-dark: #e60073;
+      --primary-light: #fff0f7;
+      --primary-border: #ffb8dc;
+      --primary-glow: rgba(255, 42, 147, 0.24);
+      --hero-grad: linear-gradient(135deg, #ff2a93 0%, #ff5ca8 55%, #ff85c0 100%);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
+      --border: #263449;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+      --primary-light: rgba(37, 99, 235, 0.16);
+      --primary-border: rgba(59, 130, 246, 0.35);
+      --adlan-bg: rgba(37, 99, 235, 0.18);
+      --azfa-bg: rgba(255, 42, 147, 0.2);
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    body.dark.theme-azfa {
+      --primary-light: rgba(255, 42, 147, 0.18);
+      --primary-border: rgba(255, 105, 180, 0.4);
+    }
+
+    /* ==========================================================================
+       2. BASE LAYOUT & TYPOGRAPHY
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-card {
+      animation: cardRise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* ==========================================================================
+       3. UNCLIPPED 3-ROW STICKY HEADER (Matching Adrina Funds)
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      padding-right: 6px;
+    }
+
+    .brand-mascot {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(30, 27, 24, 0.14);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      background: #fdf8ea;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-text h1 {
+      font-size: clamp(14px, 3.8vw, 16px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      max-width: 100%;
+    }
+
+    .sync-pill span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+    .sync-dot.offline { background: var(--text-soft); }
+    .sync-dot.error { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .icon-btn.active-btn {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinning svg { animation: spin 0.8s linear infinite; }
+
+    /* Row 2: Compact Notes Summary Strip + Profile Theme Switcher */
+    .control-strip {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stats-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0 10px;
+      height: 30px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+    }
+
+    .stats-chip strong {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .profile-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .logging-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 350px) {
+      .logging-lbl { display: none; }
+    }
+
+    .profile-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 2px;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .profile-opt {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .profile-opt.active-adlan {
+      background: var(--adlan);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32);
+    }
+
+    .profile-opt.active-azfa {
+      background: var(--azfa);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(255, 42, 147, 0.32);
+    }
+
+    /* Search Drawer */
+    .search-wrap {
+      margin-top: 8px;
+      display: none;
+    }
+
+    .search-wrap.open {
+      display: block;
+      animation: fadeSlideDown 0.18s ease;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Row 3: Category Pills */
+    .tabs-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      margin-top: 8px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-pill:active {
+      transform: scale(0.96);
+    }
+
+    .cat-pill .count {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .cat-pill.active {
+      background: var(--hero-grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .cat-pill.active .count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       4. SMART BANNER & NOTES FEED
+       ========================================================================== */
+    .smart-banner {
+      margin: 12px 14px 0;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .smart-banner.show {
+      display: flex;
+      animation: cardRise 0.24s ease both;
+    }
+
+    .smart-banner-text {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .feed {
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty-emoji {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Note Card (Adrina Funds Card Styling) */
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .note-card.pinned {
+      border-color: var(--primary-border);
+      background: color-mix(in srgb, var(--primary-light) 32%, var(--surface));
+      box-shadow: 0 6px 18px -6px var(--primary-glow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pin-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .time-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-btn:hover, .mini-btn:active {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    .mini-btn.pinned-active {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .mini-btn.danger-hover:hover, .mini-btn.danger-hover:active {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .note-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .note-body {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.52;
+      word-break: break-word;
+    }
+
+    .note-body p {
+      margin: 0 0 6px;
+    }
+
+    .note-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .note-body ul, .note-body ol {
+      padding-left: 18px;
+      margin: 4px 0 6px;
+    }
+
+    .note-body a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* Interactive Checklist Items inside Cards */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 4px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.8px solid var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.14s ease;
+      background: var(--surface);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .check-row.done .check-box {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Photo Strip */
+    .photo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-top: 10px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .photo-strip::-webkit-scrollbar { display: none; }
+
+    .photo-thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 13px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Threaded Follow-Ups */
+    .thread-section {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .thread-item {
+      background: var(--surface-2);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 11px 11px 0;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .thread-meta {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .thread-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .thread-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+    }
+
+    .thread-input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .thread-send {
+      border: none;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      border-radius: 11px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .thread-send:active { transform: scale(0.96); }
+
+    /* ==========================================================================
+       5. FLOATING ACTION BUTTON (Adrina Funds Circular Gradient FAB)
+       ========================================================================== */
+    .fab {
+      position: fixed;
+      right: max(18px, calc(50vw - 242px));
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: var(--hero-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px var(--primary-glow);
+      cursor: pointer;
+      z-index: 45;
+      transition: transform 0.15s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.93);
+    }
+
+    /* ==========================================================================
+       6. BOTTOM-SHEET MODALS (Matching Adrina Funds)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.22);
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Rich Editor Toolbar & Area */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-btn:active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .editor-area {
+      width: 100%;
+      min-height: 145px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.52;
+      outline: none;
+    }
+
+    .editor-area:focus {
+      border-color: var(--primary);
+    }
+
+    .editor-area:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+
+    .editor-photos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .editor-photo-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+    }
+
+    .editor-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .remove-photo-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: none;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--hero-grad);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 12px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Settings Cards (Adrina Funds .settings-box) */
+    .settings-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 13px;
+    }
+
+    .settings-box h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .settings-box p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    /* Toast Notification (Top Pill like Adrina Funds) */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: #0f172a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 150;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    body.dark .toast {
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(4px);
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 88vh;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">Saved</div>
+
+  <div class="app-shell">
+    <!-- Sticky 3-Row Frosted Header (Matching Adrina Funds) -->
+    <header class="top-header">
+      <!-- Row 1: Cute Mascot + Brand Title & Sync Status + 4 Compact 32x32 Icon Buttons -->
+      <div class="header-row">
+        <div class="brand">
+          <!-- Cute Kawaii NoteFlow Mascot in Warm Cream Frame -->
+          <div class="brand-mascot" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="nfHdrCream" cx="50%" cy="45%" r="60%">
+                  <stop offset="0%" stop-color="#fffdf7"/>
+                  <stop offset="72%" stop-color="#fdf6e3"/>
+                  <stop offset="100%" stop-color="#f3e1be"/>
+                </radialGradient>
+              </defs>
+              <rect width="512" height="512" fill="url(#nfHdrCream)"/>
+              <!-- Little floating heart -->
+              <path d="M256 96 C256 80, 232 70, 232 89 C232 103, 256 119, 256 119 C256 119, 280 103, 280 89 C280 70, 256 80, 256 96 Z" fill="#ff5c5c" stroke="#1e1b18" stroke-width="8" stroke-linejoin="round"/>
+              <!-- Pink bookmark ribbon -->
+              <rect x="330" y="138" width="32" height="68" rx="12" fill="#ff69b4" stroke="#1e1b18" stroke-width="9"/>
+              <!-- Cute Notepad body -->
+              <rect x="142" y="150" width="228" height="232" rx="44" fill="#ffffff" stroke="#1e1b18" stroke-width="11"/>
+              <!-- Sky-Blue top header band -->
+              <path d="M142 194 C142 169, 162 150, 186 150 L326 150 C350 150, 370 169, 370 194 L370 222 L142 222 Z" fill="#93c5fd" stroke="#1e1b18" stroke-width="11" stroke-linejoin="round"/>
+              <!-- Cute Binder Rings -->
+              <rect x="194" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
+              <rect x="248" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
+              <rect x="302" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
+              <!-- Kawaii Eyes & Cheeks -->
+              <circle cx="212" cy="274" r="9" fill="#1e1b18"/>
+              <circle cx="300" cy="274" r="9" fill="#1e1b18"/>
+              <ellipse cx="192" cy="294" rx="13" ry="7" fill="#ff2a93" opacity="0.65"/>
+              <ellipse cx="320" cy="294" rx="13" ry="7" fill="#ff2a93" opacity="0.65"/>
+              <path d="M240 284 Q256 300 272 284" fill="none" stroke="#1e1b18" stroke-width="8" stroke-linecap="round"/>
+              <!-- Cute bottom lines -->
+              <line x1="196" y1="334" x2="316" y2="334" stroke="#93c5fd" stroke-width="9" stroke-linecap="round"/>
+              <line x1="216" y1="354" x2="296" y2="354" stroke="#ffb8dc" stroke-width="9" stroke-linecap="round"/>
+              <text x="256" y="452" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="60" fill="#1e1b18" letter-spacing="-1">NoteFlow</text>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>NoteFlow</h1>
+            <div class="sync-pill">
+              <span id="syncDot" class="sync-dot"></span>
+              <span id="syncSubtitle">Offline Ready • Local IndexedDB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toggleSearchBtn" title="Search Notes" aria-label="Search Notes">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="quickSyncBtn" title="Sync with GitHub" aria-label="Sync with GitHub">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="quickDarkBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <svg id="darkModeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Notes Counter Pill + Adlan/Azfa Accent Switcher -->
+      <div class="control-strip">
+        <div class="stats-chip num" id="notesStatsChip">
+          <span><strong id="totalNotesCount">0</strong> Notes</span>
+          <span style="opacity: 0.45;">•</span>
+          <span><strong id="pinnedNotesCount">0</strong> Pinned</span>
+        </div>
+
+        <div class="profile-wrap">
+          <span class="logging-lbl">Theme:</span>
+          <div class="profile-toggle" title="Personal Accent Theme">
+            <button id="btnProfAdlan" class="profile-opt active-adlan" type="button">Adlan</button>
+            <button id="btnProfAzfa" class="profile-opt" type="button">Azfa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Search Bar Drawer -->
+      <div class="search-wrap" id="searchWrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search notes, checklists, or threads (EN / BM)..." />
+      </div>
+
+      <!-- Row 3: Category Pills -->
+      <nav class="tabs-bar" id="tabsBar" aria-label="Note Categories"></nav>
+    </header>
+
+    <!-- Unorganised AI Auto-Sort Banner -->
+    <div class="smart-banner" id="unorganisedBanner">
+      <span class="smart-banner-text">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+        </svg>
+        <span id="unorganisedBannerText">Unorganised notes ready to sort</span>
+      </span>
+      <button type="button" class="btn-primary" style="padding:7px 12px;font-size:12px;border-radius:10px;flex-shrink:0;" id="batchOrganiseBtn">Auto-Sort</button>
+    </div>
+
+    <!-- Notes Feed -->
+    <main class="feed" id="notesFeed"></main>
+  </div>
+
+  <!-- Floating Action Button (Adrina Funds Circular Gradient FAB) -->
+  <button type="button" class="fab" id="fabBtn" title="New Note" aria-label="New Note">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </svg>
+  </button>
+
+  <!-- Note Editor Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title" id="editorModalTitle">New Quick Note</h2>
+        <button type="button" class="icon-btn" id="closeEditorBtn">✕</button>
+      </div>
+
+      <div class="form-group">
+        <input type="text" id="noteTitleInput" class="text-input" placeholder="Title (optional — auto-detected from first line)" />
+      </div>
+
+      <div class="form-group">
+        <label class="field-label" for="noteCategorySelect">Category</label>
+        <select id="noteCategorySelect" class="select-input">
+          <option value="AUTO">✨ Auto-Detect (Smart Rules)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <div class="editor-toolbar">
+          <button type="button" class="tool-btn" data-cmd="bold"><b>B</b></button>
+          <button type="button" class="tool-btn" data-cmd="italic"><i>I</i></button>
+          <button type="button" class="tool-btn" id="insertCheckBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Checklist
+          </button>
+          <button type="button" class="tool-btn" data-cmd="insertUnorderedList">• List</button>
+          <label class="tool-btn" style="cursor:pointer;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Photo
+            <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+          </label>
+        </div>
+        <div id="noteEditorArea" class="editor-area" contenteditable="true" data-placeholder="Tulis nota, idea, link, senarai barang, atau servis kereta..."></div>
+      </div>
+
+      <div class="editor-photos" id="editorPhotosPreview"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="aiOrganiseNoteBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+          AI Organise
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-ghost" id="cancelEditorBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="saveNoteBtn">Save Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Adrina Funds Grouped Settings Boxes) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">NoteFlow Settings</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <!-- Appearance & Accent Theme -->
+      <div class="settings-box">
+        <h4>Appearance &amp; Profile Accent</h4>
+        <p>Switch between daylight and dark mode, or pick your personal accent theme.</p>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <div class="seg-control">
+            <button type="button" id="setLightBtn" class="seg-btn active">☀ Light</button>
+            <button type="button" id="setDarkBtn" class="seg-btn">☾ Dark</button>
+          </div>
+        </div>
+        <div class="seg-control">
+          <button type="button" id="setAdlanBtn" class="seg-btn active">Adlan (Blue)</button>
+          <button type="button" id="setAzfaBtn" class="seg-btn">Azfa (Pink)</button>
+        </div>
+      </div>
+
+      <!-- GitHub Private Backup Sync -->
+      <div class="settings-box">
+        <h4>Private GitHub Backup Sync (data.json)</h4>
+        <p>Syncs your notes directly to your private GitHub repository. Your token stays stored locally on this device only.</p>
+        <div class="form-row form-group">
+          <input type="text" id="ghOwner" class="text-input" placeholder="Username (e.g. adlanakmal21)" />
+          <input type="text" id="ghRepo" class="text-input" placeholder="Repo (e.g. noteflow-data)" />
+        </div>
+        <div class="form-row form-group">
+          <input type="text" id="ghBranch" class="text-input" placeholder="Branch (default: main)" />
+          <input type="text" id="ghPath" class="text-input" placeholder="Path (default: data.json)" />
+        </div>
+        <div class="form-group">
+          <input type="password" id="ghToken" class="text-input" placeholder="GitHub Personal Access Token" />
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn-primary" id="pushGithubBtn" style="width:100%;">Push to GitHub</button>
+          <button type="button" class="btn-secondary" id="pullGithubBtn" style="width:100%;">Pull from GitHub</button>
+        </div>
+      </div>
+
+      <!-- Optional AI Organise -->
+      <div class="settings-box">
+        <h4>AI Organise (Optional Gemini API Key)</h4>
+        <p>Used only when you tap <strong>AI Organise</strong> to tidy messy English/Malay notes, extract checklists, and classify Unorganised items.</p>
+        <input type="password" id="geminiApiKey" class="text-input" placeholder="AIza... (stored locally on this device)" />
+      </div>
+
+      <!-- Local JSON Backup & Data Management -->
+      <div class="settings-box" style="margin-bottom: 6px;">
+        <h4>Local JSON Backup &amp; Data</h4>
+        <p>Export or restore a full JSON snapshot of your notes anytime.</p>
+        <div class="form-row" style="margin-bottom: 10px;">
+          <button type="button" class="btn-secondary" id="exportJsonBtn" style="width:100%;">Export JSON</button>
+          <label class="btn-secondary" style="cursor:pointer;width:100%;">
+            Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+        <button type="button" class="btn-danger" id="clearAllNotesBtn">Clear All Notes</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="saveSettingsBtn" style="width:100%;margin-top:8px;">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Full attachment preview" />
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'All', icon: '🗂️' },
+      { id: 'Unorganised', icon: '📥' },
+      { id: 'Work', icon: '💼' },
+      { id: 'Home', icon: '🏡' },
+      { id: 'To Watch', icon: '🎬' },
+      { id: 'Look Up', icon: '🔎' },
+      { id: 'Ideas', icon: '💡' },
+      { id: 'Links', icon: '🔗' },
+      { id: 'Food', icon: '🍜' },
+      { id: 'Vehicle', icon: '🚗' }
+    ];
+
+    const BILINGUAL_RULES = [
+      {
+        category: 'Links',
+        patterns: [/https?:\/\//i, /www\./i, /\.com\b/i, /\.my\b/i, /\.io\b/i, /youtu\.be/i, /tiktok\.com/i, /shopee/i]
+      },
+      {
+        category: 'Vehicle',
+        keywords: ['kereta', 'car', 'servis', 'service', 'minyak hitam', 'engine oil', 'tayar', 'tyre', 'tire', 'roadtax', 'insurans', 'insurance', 'bengkel', 'workshop', 'bateri', 'battery', 'wiper', 'petrol', 'ron95', 'ron97', 'tng', 'touch n go', 'parking', 'alignment', 'balancing', 'aircond kereta']
+      },
+      {
+        category: 'Food',
+        keywords: ['makan', 'food', 'kedai', 'cafe', 'kafe', 'restoran', 'restaurant', 'resipi', 'recipe', 'kopi', 'coffee', 'lunch', 'dinner', 'breakfast', 'sarapan', 'nasi', 'mee', 'ayam', 'laksa', 'sate', 'kek', 'dessert', 'grabfood', 'foodpanda', 'warung', 'mamak']
+      },
+      {
+        category: 'To Watch',
+        keywords: ['watch', 'tonton', 'movie', 'filem', 'drama', 'series', 'siri', 'netflix', 'youtube', 'anime', 'episode', 'episod', 'dokumentari', 'documentary', 'cinema', 'wayang', 'trailer']
+      },
+      {
+        category: 'Work',
+        keywords: ['kerja', 'work', 'meeting', 'mesyuarat', 'uat', 'client', 'projek', 'project', 'deadline', 'report', 'laporan', 'email', 'emel', 'slide', 'presentation', 'office', 'pejabat', 'deploy', 'github', 'modul', 'survey']
+      },
+      {
+        category: 'Home',
+        keywords: ['rumah', 'home', 'bil', 'bill', 'elektrik', 'tnb', 'bil air', 'air paip', 'tangki air', 'penapis air', 'syabas', 'unifi', 'wifi', 'kucing', 'cino', 'cat', 'litter', 'pasir', 'groceries', 'barang dapur', 'kemas', 'baiki', 'repair', 'perabot', 'ikea', 'dapur']
+      },
+      {
+        category: 'Look Up',
+        keywords: ['cari', 'search', 'check', 'semak', 'lookup', 'look up', 'harga', 'price', 'compare', 'banding', 'review', 'cara', 'how to', 'apa itu', 'what is', 'lokasi', 'location', 'alamat', 'address', 'berapa']
+      },
+      {
+        category: 'Ideas',
+        keywords: ['idea', 'cadangan', 'app', 'pwa', 'feature', 'ciri', 'design', 'reka', 'konsep', 'concept', 'plan', 'rancang', 'brainstorm', 'wishlist']
+      }
+    ];
+
+    let state = {
+      notes: [],
+      activeCategory: 'All',
+      searchQuery: '',
+      editingNoteId: null,
+      draftPhotos: [],
+      ui: {
+        darkMode: false,
+        profileTheme: 'adlan' // 'adlan' | 'azfa'
+      },
+      settings: {
+        ghOwner: '',
+        ghRepo: '',
+        ghBranch: 'main',
+        ghPath: 'data.json',
+        ghToken: '',
+        geminiApiKey: '',
+        lastSync: ''
+      }
+    };
+
+    // --- Theme & Dark Mode Persistence (Matching Adrina Funds) ---
+    function loadUiPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('noteflow_ui_prefs') || '{}');
+        if (typeof saved.darkMode === 'boolean') state.ui.darkMode = saved.darkMode;
+        if (saved.profileTheme === 'azfa' || saved.profileTheme === 'adlan') {
+          state.ui.profileTheme = saved.profileTheme;
+        }
+      } catch (e) {}
+      applyUiTheme();
+    }
+
+    function saveUiPrefs() {
+      localStorage.setItem('noteflow_ui_prefs', JSON.stringify(state.ui));
+    }
+
+    function applyUiTheme() {
+      document.body.classList.toggle('dark', !!state.ui.darkMode);
+      document.body.classList.toggle('theme-azfa', state.ui.profileTheme === 'azfa');
+
+      // Update meta theme-color dynamically
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', state.ui.darkMode ? '#0b1120' : '#f8fafc');
+      }
+
+      // Header profile toggle buttons
+      const btnAdlan = document.getElementById('btnProfAdlan');
+      const btnAzfa = document.getElementById('btnProfAzfa');
+      if (btnAdlan && btnAzfa) {
+        btnAdlan.className = `profile-opt ${state.ui.profileTheme === 'adlan' ? 'active-adlan' : ''}`;
+        btnAzfa.className = `profile-opt ${state.ui.profileTheme === 'azfa' ? 'active-azfa' : ''}`;
+      }
+
+      // Header dark mode icon (Sun when dark, Moon when light)
+      const darkIcon = document.getElementById('darkModeIcon');
+      if (darkIcon) {
+        darkIcon.innerHTML = state.ui.darkMode
+          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      }
+
+      // Settings modal segmented buttons
+      const setLight = document.getElementById('setLightBtn');
+      const setDark = document.getElementById('setDarkBtn');
+      if (setLight && setDark) {
+        setLight.classList.toggle('active', !state.ui.darkMode);
+        setDark.classList.toggle('active', !!state.ui.darkMode);
+      }
+
+      const setAdlan = document.getElementById('setAdlanBtn');
+      const setAzfa = document.getElementById('setAzfaBtn');
+      if (setAdlan && setAzfa) {
+        setAdlan.classList.toggle('active', state.ui.profileTheme === 'adlan');
+        setAzfa.classList.toggle('active', state.ui.profileTheme === 'azfa');
+      }
+    }
+
+    function setProfileTheme(theme) {
+      state.ui.profileTheme = theme === 'azfa' ? 'azfa' : 'adlan';
+      saveUiPrefs();
+      applyUiTheme();
+    }
+
+    function setDarkMode(isDark) {
+      state.ui.darkMode = !!isDark;
+      saveUiPrefs();
+      applyUiTheme();
+    }
+
+    // --- IndexedDB Layer ---
+    const DB_NAME = 'NoteFlowDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'notes';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGetAllNotes() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbSaveNote(note) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(note);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDeleteNote(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbReplaceAllNotes(notes) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.clear();
+        notes.forEach((n) => store.put(n));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // --- Settings Persistence ---
+    function loadSettings() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('noteflow_settings') || '{}');
+        state.settings = { ...state.settings, ...saved };
+      } catch (e) {}
+      updateSyncSubtitle();
+    }
+
+    function saveSettingsToStorage() {
+      localStorage.setItem('noteflow_settings', JSON.stringify(state.settings));
+      updateSyncSubtitle();
+    }
+
+    function setSyncStatus(status, customLabel) {
+      const dot = document.getElementById('syncDot');
+      const el = document.getElementById('syncSubtitle');
+      if (dot) {
+        dot.className = 'sync-dot' + (status && status !== 'ready' ? ` ${status}` : '');
+      }
+      if (customLabel && el) {
+        el.textContent = customLabel;
+      }
+    }
+
+    function updateSyncSubtitle() {
+      const el = document.getElementById('syncSubtitle');
+      const dot = document.getElementById('syncDot');
+      if (dot) dot.className = 'sync-dot';
+      if (state.settings.ghOwner && state.settings.ghRepo) {
+        el.textContent = state.settings.lastSync
+          ? `Synced • ${state.settings.lastSync}`
+          : `Vault: ${state.settings.ghOwner}/${state.settings.ghRepo}`;
+      } else {
+        el.textContent = 'Offline Ready • Local IndexedDB';
+      }
+    }
+
+    // --- Smart Bilingual Auto-Sorter ---
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function classifyByRules(title, plainText) {
+      const combined = `${title} ${plainText}`.toLowerCase();
+      for (const rule of BILINGUAL_RULES) {
+        if (rule.patterns && rule.patterns.some((rx) => rx.test(combined))) {
+          return rule.category;
+        }
+        if (rule.keywords && rule.keywords.some((kw) => {
+          const escaped = escapeRegExp(kw);
+          return new RegExp(`\\b${escaped}\\b`, 'i').test(combined);
+        })) {
+          return rule.category;
+        }
+      }
+      return 'Unorganised';
+    }
+
+    // --- Toast Helper ---
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // --- Formatting & Sanitization Helpers ---
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatRelativeTime(iso) {
+      const d = new Date(iso);
+      const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      const diffHrs = Math.floor(diffMins / 60);
+      if (diffHrs < 24) return `${diffHrs}h ago`;
+      return d.toLocaleDateString('en-MY', { day: 'numeric', month: 'short' });
+    }
+
+    function sanitizeAndAutoLinkHtml(rawHtml) {
+      const container = document.createElement('div');
+      container.innerHTML = rawHtml || '';
+
+      container.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach((el) => el.remove());
+      container.querySelectorAll('*').forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          const name = attr.name.toLowerCase();
+          const val = attr.value.trim();
+          if (name.startsWith('on') || name === 'srcdoc') {
+            el.removeAttribute(attr.name);
+          } else if ((name === 'href' || name === 'src') && /^javascript:/i.test(val)) {
+            el.removeAttribute(attr.name);
+          }
+        });
+        if (el.tagName === 'A') {
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+      const textNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.parentElement || !node.parentElement.closest('a')) {
+          textNodes.push(node);
+        }
+      }
+
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+      textNodes.forEach((textNode) => {
+        const text = textNode.nodeValue;
+        if (!urlRegex.test(text)) return;
+        urlRegex.lastIndex = 0;
+
+        const frag = document.createDocumentFragment();
+        let lastIndex = 0;
+        let match;
+        while ((match = urlRegex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            frag.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+          }
+          const a = document.createElement('a');
+          a.href = match[1];
+          a.textContent = match[1];
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          frag.appendChild(a);
+          lastIndex = match.index + match[1].length;
+        }
+        if (lastIndex < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+        textNode.parentNode.replaceChild(frag, textNode);
+      });
+
+      return container.innerHTML;
+    }
+
+    // --- Render Tabs & Feed ---
+    function updateHeaderCounters() {
+      const totalEl = document.getElementById('totalNotesCount');
+      const pinnedEl = document.getElementById('pinnedNotesCount');
+      if (totalEl) totalEl.textContent = state.notes.length;
+      if (pinnedEl) pinnedEl.textContent = state.notes.filter((n) => n.pinned).length;
+    }
+
+    function renderTabs() {
+      updateHeaderCounters();
+      const bar = document.getElementById('tabsBar');
+      bar.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const count = cat.id === 'All'
+          ? state.notes.length
+          : state.notes.filter((n) => n.category === cat.id).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-pill ${state.activeCategory === cat.id ? 'active' : ''}`;
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat.id}</span><span class="count num">${count}</span>`;
+        btn.onclick = () => {
+          state.activeCategory = cat.id;
+          renderTabs();
+          renderFeed();
+        };
+        bar.appendChild(btn);
+      });
+
+      const unorgCount = state.notes.filter((n) => n.category === 'Unorganised').length;
+      const banner = document.getElementById('unorganisedBanner');
+      if (unorgCount > 0 && (state.activeCategory === 'All' || state.activeCategory === 'Unorganised')) {
+        document.getElementById('unorganisedBannerText').textContent =
+          `${unorgCount} unorganised note${unorgCount > 1 ? 's' : ''} ready to sort`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('notesFeed');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let filtered = state.notes.filter((note) => {
+        const matchCat = state.activeCategory === 'All' || note.category === state.activeCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        const inTitle = (note.title || '').toLowerCase().includes(q);
+        const inBody = (note.plainText || '').toLowerCase().includes(q);
+        const inThreads = (note.threads || []).some((t) => t.text.toLowerCase().includes(q));
+        return inTitle || inBody || inThreads;
+      });
+
+      filtered.sort((a, b) => {
+        if (!!b.pinned !== !!a.pinned) return b.pinned ? 1 : -1;
+        return new Date(b.updatedAt) - new Date(a.updatedAt);
+      });
+
+      if (filtered.length === 0) {
+        feed.innerHTML = `
+          <div class="empty-state stagger-card">
+            <span class="empty-emoji">✨</span>
+            <div style="font-weight:800;color:var(--text);margin-bottom:4px;font-size:14.5px;">No notes here yet</div>
+            <div>Tap <strong>+</strong> below to jot a quick note, checklist, link, or photo.</div>
+          </div>`;
+        return;
+      }
+
+      feed.innerHTML = '';
+      filtered.forEach((note, index) => {
+        const catMeta = CATEGORIES.find((c) => c.id === note.category) || { icon: '📝' };
+        const card = document.createElement('article');
+        card.className = `note-card stagger-card ${note.pinned ? 'pinned' : ''}`;
+        card.style.animationDelay = `${Math.min(index * 0.03, 0.24)}s`;
+
+        const photosHtml = (note.photos && note.photos.length)
+          ? `<div class="photo-strip">${note.photos.map((src, pIdx) =>
+              `<img class="photo-thumb" src="${src}" alt="Attachment" data-photo-idx="${pIdx}" />`
+            ).join('')}</div>`
+          : '';
+
+        const threadsHtml = (note.threads || []).map((t, idx) => `
+          <div class="thread-item">
+            <div>
+              <div>${escapeHtml(t.text)}</div>
+              <span class="thread-meta">${formatRelativeTime(t.createdAt)}</span>
+            </div>
+            <button type="button" class="mini-btn danger-hover" style="width:22px;height:22px;font-size:11px;" title="Remove follow-up" onclick="deleteThread('${note.id}', ${idx})">✕</button>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badge-group">
+              <span class="cat-badge">${catMeta.icon} ${escapeHtml(note.category)}</span>
+              ${note.pinned ? '<span class="pin-tag">Pinned</span>' : ''}
+              <span class="time-label">${formatRelativeTime(note.updatedAt)}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="mini-btn ${note.pinned ? 'pinned-active' : ''}" title="${note.pinned ? 'Unpin note' : 'Pin note'}" onclick="togglePin('${note.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+              </button>
+              <button type="button" class="mini-btn" title="Edit note" onclick="openEditNote('${note.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <button type="button" class="mini-btn danger-hover" title="Delete note" onclick="deleteNote('${note.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+          ${note.title ? `<h3 class="note-title">${escapeHtml(note.title)}</h3>` : ''}
+          <div class="note-body" data-note-id="${note.id}">${sanitizeAndAutoLinkHtml(note.htmlContent || escapeHtml(note.plainText || ''))}</div>
+          ${photosHtml}
+          <div class="thread-section">
+            ${threadsHtml ? `<div class="thread-list">${threadsHtml}</div>` : ''}
+            <form class="thread-input-row" onsubmit="addThread(event, '${note.id}')">
+              <input type="text" class="thread-input" placeholder="Add follow-up update..." required />
+              <button type="submit" class="thread-send">Reply</button>
+            </form>
+          </div>
+        `;
+
+        card.querySelectorAll('.check-row').forEach((row, idx) => {
+          row.onclick = () => toggleChecklistItem(note.id, idx);
+        });
+
+        card.querySelectorAll('.photo-thumb').forEach((imgEl) => {
+          imgEl.onclick = () => {
+            const pIdx = Number(imgEl.dataset.photoIdx);
+            if (note.photos && note.photos[pIdx]) openLightbox(note.photos[pIdx]);
+          };
+        });
+
+        feed.appendChild(card);
+      });
+    }
+
+    // --- Interactive Checklist Toggle on Feed ---
+    async function toggleChecklistItem(noteId, checkIndex) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = note.htmlContent;
+      const rows = wrapper.querySelectorAll('.check-row');
+      if (rows[checkIndex]) {
+        rows[checkIndex].classList.toggle('done');
+        const box = rows[checkIndex].querySelector('.check-box');
+        if (box) box.textContent = rows[checkIndex].classList.contains('done') ? '✓' : '';
+        note.htmlContent = wrapper.innerHTML;
+        note.updatedAt = new Date().toISOString();
+        await dbSaveNote(note);
+        renderFeed();
+      }
+    }
+
+    // --- Pin, Delete, Threads ---
+    async function togglePin(noteId) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      await dbSaveNote(note);
+      renderTabs();
+      renderFeed();
+      showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+    }
+
+    async function deleteNote(noteId) {
+      if (!confirm('Delete this note?')) return;
+      state.notes = state.notes.filter((n) => n.id !== noteId);
+      await dbDeleteNote(noteId);
+      renderTabs();
+      renderFeed();
+      showToast('Note deleted');
+    }
+
+    async function addThread(e, noteId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+      note.threads = note.threads || [];
+      note.threads.push({ text, createdAt: new Date().toISOString() });
+      note.updatedAt = new Date().toISOString();
+      await dbSaveNote(note);
+      renderFeed();
+      showToast('Follow-up added');
+    }
+
+    async function deleteThread(noteId, idx) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note || !note.threads) return;
+      note.threads.splice(idx, 1);
+      await dbSaveNote(note);
+      renderFeed();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    // --- Editor Modal Logic ---
+    function populateCategoryDropdown() {
+      const sel = document.getElementById('noteCategorySelect');
+      sel.innerHTML = '<option value="AUTO">✨ Auto-Detect (Smart Rules)</option>';
+      CATEGORIES.filter((c) => c.id !== 'All').forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.icon} ${c.id}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function openNewNoteModal() {
+      state.editingNoteId = null;
+      state.draftPhotos = [];
+      document.getElementById('editorModalTitle').textContent = 'New Quick Note';
+      document.getElementById('noteTitleInput').value = '';
+      document.getElementById('noteCategorySelect').value =
+        state.activeCategory !== 'All' ? state.activeCategory : 'AUTO';
+      document.getElementById('noteEditorArea').innerHTML = '';
+      renderDraftPhotos();
+      document.getElementById('editorModal').classList.add('open');
+      setTimeout(() => document.getElementById('noteEditorArea').focus(), 120);
+    }
+
+    function openEditNote(noteId) {
+      const note = state.notes.find((n) => n.id === noteId);
+      if (!note) return;
+      state.editingNoteId = note.id;
+      state.draftPhotos = [...(note.photos || [])];
+      document.getElementById('editorModalTitle').textContent = 'Edit Note';
+      document.getElementById('noteTitleInput').value = note.title || '';
+      document.getElementById('noteCategorySelect').value = note.category;
+      document.getElementById('noteEditorArea').innerHTML = note.htmlContent || escapeHtml(note.plainText || '');
+      renderDraftPhotos();
+      document.getElementById('editorModal').classList.add('open');
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.remove('open');
+    }
+
+    function renderDraftPhotos() {
+      const wrap = document.getElementById('editorPhotosPreview');
+      wrap.innerHTML = state.draftPhotos.map((src, idx) => `
+        <div class="editor-photo-wrap">
+          <img src="${src}" alt="Preview" />
+          <button type="button" class="remove-photo-btn" onclick="removeDraftPhoto(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeDraftPhoto(idx) {
+      state.draftPhotos.splice(idx, 1);
+      renderDraftPhotos();
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Unsupported or corrupted image'));
+          img.onload = () => {
+            const maxDim = 1024;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('insertCheckBtn').onclick = () => {
+      const editor = document.getElementById('noteEditorArea');
+      editor.focus();
+      const html = `<div class="check-row"><span class="check-box"></span><span class="check-text">Task item</span></div><div><br></div>`;
+      document.execCommand('insertHTML', false, html);
+    };
+
+    document.querySelectorAll('.tool-btn[data-cmd]').forEach((btn) => {
+      btn.onclick = () => {
+        document.getElementById('noteEditorArea').focus();
+        document.execCommand(btn.dataset.cmd, false, null);
+      };
+    });
+
+    document.getElementById('photoFileInput').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        try {
+          const dataUrl = await compressImage(f);
+          state.draftPhotos.push(dataUrl);
+        } catch (err) {
+          showToast(err.message || 'Could not attach image');
+        }
+      }
+      renderDraftPhotos();
+      e.target.value = '';
+    };
+
+    // --- Optional AI Organise (Gemini API with graceful offline fallback) ---
+    async function runAiOrganise(title, plainText) {
+      const apiKey = state.settings.geminiApiKey.trim();
+      const validCats = CATEGORIES.filter((c) => c.id !== 'All').map((c) => c.id);
+
+      if (!apiKey) {
+        const lines = plainText.split(/\r?\n+/).map((l) => l.trim()).filter(Boolean);
+        const derivedTitle = title || (lines[0] ? lines[0].slice(0, 48) : 'Quick Note');
+        const category = classifyByRules(derivedTitle, plainText);
+        const formattedHtml = lines.length > 1
+          ? lines.map((l) => /^[-*•\[\]]/.test(l)
+              ? `<div class="check-row"><span class="check-box"></span><span class="check-text">${escapeHtml(l.replace(/^[-*•\[\]\s]+/, ''))}</span></div>`
+              : `<p>${escapeHtml(l)}</p>`).join('')
+          : `<p>${escapeHtml(plainText)}</p>`;
+        return { title: derivedTitle, category, htmlContent: formattedHtml, usedGemini: false };
+      }
+
+      const prompt = `Organise this personal note (written in English and/or Bahasa Melayu).
+Choose the single best category from: ${validCats.join(', ')}.
+Create a concise, clear title (max 6 words) in the same language as the note, and clean up the note content into concise paragraphs or checklist items (prefix action/shopping items with "[ ] ").
+Return strictly valid JSON with keys: "title", "category", "items" (array of strings).
+
+Title: ${title}
+Note: ${plainText}`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+
+      if (!res.ok) throw new Error('Gemini API error');
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = JSON.parse(rawText);
+      const chosenCat = validCats.includes(parsed.category) ? parsed.category : classifyByRules(title, plainText);
+      const htmlContent = (parsed.items || []).map((line) => {
+        if (line.startsWith('[ ] ')) {
+          return `<div class="check-row"><span class="check-box"></span><span class="check-text">${escapeHtml(line.slice(4))}</span></div>`;
+        }
+        return `<p>${escapeHtml(line)}</p>`;
+      }).join('');
+
+      return {
+        title: parsed.title || title,
+        category: chosenCat,
+        htmlContent: htmlContent || `<p>${escapeHtml(plainText)}</p>`,
+        usedGemini: true
+      };
+    }
+
+    document.getElementById('aiOrganiseNoteBtn').onclick = async () => {
+      const editor = document.getElementById('noteEditorArea');
+      const plainText = editor.innerText.trim();
+      const title = document.getElementById('noteTitleInput').value.trim();
+      if (!plainText && !title) {
+        showToast('Write something first to organise');
+        return;
+      }
+      const btn = document.getElementById('aiOrganiseNoteBtn');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Organising...';
+      try {
+        const result = await runAiOrganise(title, plainText);
+        document.getElementById('noteTitleInput').value = result.title;
+        document.getElementById('noteCategorySelect').value = result.category;
+        editor.innerHTML = result.htmlContent;
+        showToast(result.usedGemini ? `AI sorted into ${result.category}` : `Smart rules sorted into ${result.category}`);
+      } catch (err) {
+        const fallbackCat = classifyByRules(title, plainText);
+        document.getElementById('noteCategorySelect').value = fallbackCat;
+        showToast(`Sorted via local rules → ${fallbackCat}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    };
+
+    // Batch sort Unorganised notes
+    document.getElementById('batchOrganiseBtn').onclick = async () => {
+      const unorg = state.notes.filter((n) => n.category === 'Unorganised');
+      if (!unorg.length) return;
+      const btn = document.getElementById('batchOrganiseBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sorting...';
+      let moved = 0;
+      for (const note of unorg) {
+        try {
+          const res = await runAiOrganise(note.title || '', note.plainText || '');
+          if (res.category && res.category !== 'Unorganised') {
+            note.category = res.category;
+            if (!note.title && res.title) note.title = res.title;
+            note.updatedAt = new Date().toISOString();
+            await dbSaveNote(note);
+            moved++;
+          }
+        } catch (e) {}
+      }
+      btn.disabled = false;
+      btn.textContent = 'Auto-Sort';
+      renderTabs();
+      renderFeed();
+      showToast(moved > 0 ? `Sorted ${moved} note${moved > 1 ? 's' : ''}!` : 'No clear category match yet');
+    };
+
+    // Save Note
+    document.getElementById('saveNoteBtn').onclick = async () => {
+      const titleInput = document.getElementById('noteTitleInput').value.trim();
+      const editor = document.getElementById('noteEditorArea');
+      const htmlContent = editor.innerHTML.trim();
+      const plainText = editor.innerText.trim();
+
+      if (!titleInput && !plainText && state.draftPhotos.length === 0) {
+        showToast('Note is empty');
+        return;
+      }
+
+      let selectedCat = document.getElementById('noteCategorySelect').value;
+      if (selectedCat === 'AUTO') {
+        selectedCat = classifyByRules(titleInput, plainText);
+      }
+
+      const now = new Date().toISOString();
+      if (state.editingNoteId) {
+        const existing = state.notes.find((n) => n.id === state.editingNoteId);
+        if (existing) {
+          existing.title = titleInput;
+          existing.category = selectedCat;
+          existing.htmlContent = htmlContent;
+          existing.plainText = plainText;
+          existing.photos = [...state.draftPhotos];
+          existing.updatedAt = now;
+          await dbSaveNote(existing);
+        }
+      } else {
+        const newNote = {
+          id: 'nf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: titleInput,
+          category: selectedCat,
+          htmlContent,
+          plainText,
+          photos: [...state.draftPhotos],
+          threads: [],
+          pinned: false,
+          createdAt: now,
+          updatedAt: now
+        };
+        state.notes.unshift(newNote);
+        await dbSaveNote(newNote);
+      }
+
+      closeEditorModal();
+      renderTabs();
+      renderFeed();
+      showToast(`Saved to ${selectedCat}`);
+    };
+
+    // --- GitHub Private Repo Sync (Contents + Git Blobs API) ---
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64.replace(/\r?\n/g, ''));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function encodeGitHubPath(pathStr) {
+      return (pathStr || 'data.json')
+        .replace(/^\/+/, '')
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/');
+    }
+
+    async function pushToGitHub() {
+      const { ghOwner, ghRepo, ghBranch, ghPath, ghToken } = state.settings;
+      if (!ghOwner || !ghRepo || !ghToken) {
+        openSettingsModal();
+        showToast('Configure GitHub repo & token first');
+        return;
+      }
+
+      const encodedPath = encodeGitHubPath(ghPath);
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}/contents/${encodedPath}`;
+      const headers = {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      const syncBtn = document.getElementById('quickSyncBtn');
+      syncBtn.classList.add('spinning');
+      setSyncStatus('syncing', 'Syncing to GitHub...');
+      try {
+        let sha = undefined;
+        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch || 'main')}`, { headers });
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          sha = existing.sha;
+        }
+
+        const payload = {
+          app: 'NoteFlow',
+          exportedAt: new Date().toISOString(),
+          notes: state.notes
+        };
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `NoteFlow sync (${state.notes.length} notes)`,
+            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+            branch: ghBranch || 'main',
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+
+        state.settings.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveSettingsToStorage();
+        showToast('Synced to GitHub ✓');
+      } catch (err) {
+        setSyncStatus('error', 'Sync error');
+        showToast(`GitHub Push failed: ${err.message}`);
+      } finally {
+        syncBtn.classList.remove('spinning');
+      }
+    }
+
+    async function pullFromGitHub() {
+      const { ghOwner, ghRepo, ghBranch, ghPath, ghToken } = state.settings;
+      if (!ghOwner || !ghRepo || !ghToken) {
+        openSettingsModal();
+        showToast('Configure GitHub repo & token first');
+        return;
+      }
+
+      const encodedPath = encodeGitHubPath(ghPath);
+      const baseRepoUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}`;
+      const apiUrl = `${baseRepoUrl}/contents/${encodedPath}?ref=${encodeURIComponent(ghBranch || 'main')}`;
+      const headers = {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: 'application/vnd.github+json'
+      };
+
+      const syncBtn = document.getElementById('quickSyncBtn');
+      syncBtn.classList.add('spinning');
+      setSyncStatus('syncing', 'Pulling from GitHub...');
+      try {
+        const res = await fetch(apiUrl, { headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        let rawContentB64 = data.content || '';
+        if (!rawContentB64 && data.sha) {
+          const blobRes = await fetch(`${baseRepoUrl}/git/blobs/${encodeURIComponent(data.sha)}`, { headers });
+          if (!blobRes.ok) throw new Error(`Blob HTTP ${blobRes.status}`);
+          const blobData = await blobRes.json();
+          rawContentB64 = blobData.content || '';
+        }
+
+        const decoded = JSON.parse(base64ToUtf8(rawContentB64));
+        if (Array.isArray(decoded.notes)) {
+          state.notes = decoded.notes;
+          await dbReplaceAllNotes(state.notes);
+          state.settings.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveSettingsToStorage();
+          renderTabs();
+          renderFeed();
+          showToast(`Pulled ${state.notes.length} notes from GitHub ✓`);
+        } else {
+          throw new Error('Invalid notes format');
+        }
+      } catch (err) {
+        setSyncStatus('error', 'Pull error');
+        showToast(`GitHub Pull failed: ${err.message}`);
+      } finally {
+        syncBtn.classList.remove('spinning');
+      }
+    }
+
+    // --- Settings Modal ---
+    function openSettingsModal() {
+      document.getElementById('ghOwner').value = state.settings.ghOwner || '';
+      document.getElementById('ghRepo').value = state.settings.ghRepo || '';
+      document.getElementById('ghBranch').value = state.settings.ghBranch || 'main';
+      document.getElementById('ghPath').value = state.settings.ghPath || 'data.json';
+      document.getElementById('ghToken').value = state.settings.ghToken || '';
+      document.getElementById('geminiApiKey').value = state.settings.geminiApiKey || '';
+      applyUiTheme();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.settings.ghOwner = document.getElementById('ghOwner').value.trim();
+      state.settings.ghRepo = document.getElementById('ghRepo').value.trim();
+      state.settings.ghBranch = document.getElementById('ghBranch').value.trim() || 'main';
+      state.settings.ghPath = document.getElementById('ghPath').value.trim() || 'data.json';
+      state.settings.ghToken = document.getElementById('ghToken').value.trim();
+      state.settings.geminiApiKey = document.getElementById('geminiApiKey').value.trim();
+      saveSettingsToStorage();
+      closeSettingsModal();
+      showToast('Settings saved locally');
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify({ app: 'NoteFlow', exportedAt: new Date().toISOString(), notes: state.notes }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `noteflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('importJsonInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const importedNotes = Array.isArray(parsed) ? parsed : parsed.notes;
+          if (!Array.isArray(importedNotes)) throw new Error('Invalid format');
+          state.notes = importedNotes;
+          await dbReplaceAllNotes(state.notes);
+          renderTabs();
+          renderFeed();
+          showToast(`Imported ${state.notes.length} notes`);
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    document.getElementById('clearAllNotesBtn').onclick = async () => {
+      if (!state.notes.length) {
+        showToast('No notes to clear');
+        return;
+      }
+      if (!confirm(`Clear all ${state.notes.length} notes from this device?`)) return;
+      state.notes = [];
+      await dbReplaceAllNotes([]);
+      renderTabs();
+      renderFeed();
+      showToast('All notes cleared');
+    };
+
+    // --- Event Wiring ---
+    document.getElementById('fabBtn').onclick = openNewNoteModal;
+    document.getElementById('closeEditorBtn').onclick = closeEditorModal;
+    document.getElementById('cancelEditorBtn').onclick = closeEditorModal;
+    document.getElementById('openSettingsBtn').onclick = openSettingsModal;
+    document.getElementById('closeSettingsBtn').onclick = closeSettingsModal;
+    document.getElementById('pushGithubBtn').onclick = pushToGitHub;
+    document.getElementById('pullGithubBtn').onclick = pullFromGitHub;
+    document.getElementById('quickSyncBtn').onclick = pushToGitHub;
+
+    // Theme & Dark Mode Controls
+    document.getElementById('btnProfAdlan').onclick = () => setProfileTheme('adlan');
+    document.getElementById('btnProfAzfa').onclick = () => setProfileTheme('azfa');
+    document.getElementById('setAdlanBtn').onclick = () => setProfileTheme('adlan');
+    document.getElementById('setAzfaBtn').onclick = () => setProfileTheme('azfa');
+    document.getElementById('setLightBtn').onclick = () => setDarkMode(false);
+    document.getElementById('setDarkBtn').onclick = () => setDarkMode(true);
+    document.getElementById('quickDarkBtn').onclick = () => setDarkMode(!state.ui.darkMode);
+
+    document.getElementById('toggleSearchBtn').onclick = () => {
+      const wrap = document.getElementById('searchWrap');
+      const btn = document.getElementById('toggleSearchBtn');
+      wrap.classList.toggle('open');
+      btn.classList.toggle('active-btn', wrap.classList.contains('open'));
+      if (wrap.classList.contains('open')) {
+        document.getElementById('searchInput').focus();
+      } else {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderFeed();
+      }
+    };
+
+    document.getElementById('searchInput').oninput = (e) => {
+      state.searchQuery = e.target.value;
+      renderFeed();
+    };
+
+    document.getElementById('editorModal').onclick = (e) => {
+      if (e.target.id === 'editorModal') closeEditorModal();
+    };
+
+    document.getElementById('settingsModal').onclick = (e) => {
+      if (e.target.id === 'settingsModal') closeSettingsModal();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEditorModal();
+        closeSettingsModal();
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    });
+
+    // --- Boot App ---
+    async function init() {
+      loadUiPrefs();
+      loadSettings();
+      populateCategoryDropdown();
+      renderTabs();
+      renderFeed();
+
+      try {
+        state.notes = await dbGetAllNotes();
+        if (state.notes.length === 0 && !localStorage.getItem('noteflow_initialized')) {
+          const now = new Date().toISOString();
+          state.notes = [
+            {
+              id: 'nf_welcome_1',
+              title: 'Welcome to NoteFlow ✨',
+              category: 'Ideas',
+              htmlContent: '<div class="check-row"><span class="check-box"></span><span class="check-text">Tap + to jot quick notes in English or Bahasa Melayu</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Switch between Adlan Blue, Azfa Pink &amp; Dark Mode anytime</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Connect private GitHub data.json sync in Settings</span></div>',
+              plainText: 'Tap + to jot quick notes in English or Bahasa Melayu. Switch between Adlan Blue, Azfa Pink & Dark Mode anytime. Connect private GitHub data.json sync in Settings.',
+              photos: [],
+              threads: [
+                { text: 'Tip: Rule-based sorting works 100% offline; add a Gemini API key in Settings anytime for AI Organise.', createdAt: now }
+              ],
+              pinned: true,
+              createdAt: now,
+              updatedAt: now
+            }
+          ];
+          await dbReplaceAllNotes(state.notes);
+          localStorage.setItem('noteflow_initialized', '1');
+        }
+        renderTabs();
+        renderFeed();
+      } catch (dbErr) {
+        console.warn('IndexedDB fallback:', dbErr);
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
