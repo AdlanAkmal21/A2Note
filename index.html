@@ -20,7 +20,7 @@
 
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & PROFILE ACCENTS (Adlan Blue | Azfa Pink | Dark Mode)
+       1. DESIGN TOKENS (Adlan Blue + Light / Dark Mode)
        ========================================================================== */
     :root {
       --primary: #2563eb;
@@ -29,11 +29,6 @@
       --primary-border: #bfdbfe;
       --primary-glow: rgba(37, 99, 235, 0.22);
       --hero-grad: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
-
-      --adlan: #2563eb;
-      --adlan-bg: #eff6ff;
-      --azfa: #ff2a93;
-      --azfa-bg: #fff0f7;
 
       --bg: #f8fafc;
       --surface: #ffffff;
@@ -56,15 +51,6 @@
       --radius-sm: 14px;
     }
 
-    body.theme-azfa {
-      --primary: #ff2a93;
-      --primary-dark: #e60073;
-      --primary-light: #fff0f7;
-      --primary-border: #ffb8dc;
-      --primary-glow: rgba(255, 42, 147, 0.24);
-      --hero-grad: linear-gradient(135deg, #ff2a93 0%, #ff5ca8 55%, #ff85c0 100%);
-    }
-
     body.dark {
       --bg: #0b1120;
       --surface: #131c31;
@@ -75,18 +61,11 @@
       --text-soft: #64748b;
       --primary-light: rgba(37, 99, 235, 0.16);
       --primary-border: rgba(59, 130, 246, 0.35);
-      --adlan-bg: rgba(37, 99, 235, 0.18);
-      --azfa-bg: rgba(255, 42, 147, 0.2);
       --green-bg: rgba(16, 185, 129, 0.16);
       --amber-bg: rgba(245, 158, 11, 0.16);
       --red-bg: rgba(239, 68, 68, 0.16);
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
       --shadow-md: 0 10px 28px -4px rgba(0, 0, 0, 0.45);
-    }
-
-    body.dark.theme-azfa {
-      --primary-light: rgba(255, 42, 147, 0.18);
-      --primary-border: rgba(255, 105, 180, 0.4);
     }
 
     /* ==========================================================================
@@ -255,7 +234,7 @@
     }
     .spinning svg { animation: spin 0.8s linear infinite; }
 
-    /* Row 2: Compact Notes Summary Strip + Profile Theme Switcher */
+    /* Row 2: Notes Counter Pill + Light/Dark Switcher */
     .control-strip {
       margin-top: 8px;
       display: flex;
@@ -285,25 +264,7 @@
       font-weight: 800;
     }
 
-    .profile-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .logging-lbl {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    @media (max-width: 350px) {
-      .logging-lbl { display: none; }
-    }
-
-    .profile-toggle {
+    .mode-toggle {
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -314,29 +275,23 @@
       flex-shrink: 0;
     }
 
-    .profile-opt {
+    .mode-opt {
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .profile-opt.active-adlan {
-      background: var(--adlan);
+    .mode-opt.active {
+      background: var(--primary);
       color: #fff;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.32);
-    }
-
-    .profile-opt.active-azfa {
-      background: var(--azfa);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(255, 42, 147, 0.32);
     }
 
     /* Search Drawer */
@@ -879,6 +834,21 @@
       box-shadow: var(--shadow-sm);
     }
 
+    /* Repo Pill in Settings */
+    .repo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 9px;
+      margin-bottom: 11px;
+    }
+
     /* Rich Editor Toolbar & Area */
     .editor-toolbar {
       display: flex;
@@ -990,7 +960,7 @@
       background: var(--hero-grad);
       color: #fff;
       border: none;
-      padding: 11px 16px;
+      padding: 12px 16px;
       border-radius: 13px;
       font-family: inherit;
       font-size: 13.5px;
@@ -1136,10 +1106,10 @@
   <div class="app-shell">
     <!-- Sticky 3-Row Frosted Header (Matching Adrina Funds) -->
     <header class="top-header">
-      <!-- Row 1: Cute Mascot + Brand Title & Sync Status + 4 Compact 32x32 Icon Buttons -->
+      <!-- Row 1: Cute Kawaii Blue Mascot + Brand Title & Sync Status + 3 Compact 32x32 Icon Buttons -->
       <div class="header-row">
         <div class="brand">
-          <!-- Cute Kawaii NoteFlow Mascot in Warm Cream Frame -->
+          <!-- Cute Kawaii NoteFlow Mascot (Adlan Blue & Warm Cream) -->
           <div class="brand-mascot" aria-hidden="true">
             <svg width="38" height="38" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -1150,10 +1120,10 @@
                 </radialGradient>
               </defs>
               <rect width="512" height="512" fill="url(#nfHdrCream)"/>
-              <!-- Little floating heart -->
-              <path d="M256 96 C256 80, 232 70, 232 89 C232 103, 256 119, 256 119 C256 119, 280 103, 280 89 C280 70, 256 80, 256 96 Z" fill="#ff5c5c" stroke="#1e1b18" stroke-width="8" stroke-linejoin="round"/>
-              <!-- Pink bookmark ribbon -->
-              <rect x="330" y="138" width="32" height="68" rx="12" fill="#ff69b4" stroke="#1e1b18" stroke-width="9"/>
+              <!-- Little golden sparkle star -->
+              <polygon points="256,66 264,86 284,94 264,102 256,122 248,102 228,94 248,86" fill="#fbbf24" stroke="#1e1b18" stroke-width="7" stroke-linejoin="round"/>
+              <!-- Sky-blue bookmark ribbon -->
+              <rect x="330" y="138" width="32" height="68" rx="12" fill="#3b82f6" stroke="#1e1b18" stroke-width="9"/>
               <!-- Cute Notepad body -->
               <rect x="142" y="150" width="228" height="232" rx="44" fill="#ffffff" stroke="#1e1b18" stroke-width="11"/>
               <!-- Sky-Blue top header band -->
@@ -1162,23 +1132,23 @@
               <rect x="194" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
               <rect x="248" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
               <rect x="302" y="134" width="16" height="34" rx="8" fill="#fdf6e3" stroke="#1e1b18" stroke-width="8"/>
-              <!-- Kawaii Eyes & Cheeks -->
+              <!-- Kawaii Eyes & Soft Blue Cheeks -->
               <circle cx="212" cy="274" r="9" fill="#1e1b18"/>
               <circle cx="300" cy="274" r="9" fill="#1e1b18"/>
-              <ellipse cx="192" cy="294" rx="13" ry="7" fill="#ff2a93" opacity="0.65"/>
-              <ellipse cx="320" cy="294" rx="13" ry="7" fill="#ff2a93" opacity="0.65"/>
+              <ellipse cx="192" cy="294" rx="13" ry="7" fill="#93c5fd" opacity="0.85"/>
+              <ellipse cx="320" cy="294" rx="13" ry="7" fill="#93c5fd" opacity="0.85"/>
               <path d="M240 284 Q256 300 272 284" fill="none" stroke="#1e1b18" stroke-width="8" stroke-linecap="round"/>
               <!-- Cute bottom lines -->
               <line x1="196" y1="334" x2="316" y2="334" stroke="#93c5fd" stroke-width="9" stroke-linecap="round"/>
-              <line x1="216" y1="354" x2="296" y2="354" stroke="#ffb8dc" stroke-width="9" stroke-linecap="round"/>
+              <line x1="216" y1="354" x2="296" y2="354" stroke="#dbeafe" stroke-width="9" stroke-linecap="round"/>
               <text x="256" y="452" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="60" fill="#1e1b18" letter-spacing="-1">NoteFlow</text>
             </svg>
           </div>
           <div class="brand-text">
             <h1>NoteFlow</h1>
             <div class="sync-pill">
-              <span id="syncDot" class="sync-dot"></span>
-              <span id="syncSubtitle">Offline Ready • Local IndexedDB</span>
+              <span id="syncDot" class="sync-dot offline"></span>
+              <span id="syncSubtitle">Local only</span>
             </div>
           </div>
         </div>
@@ -1189,14 +1159,9 @@
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
           </button>
-          <button type="button" class="icon-btn" id="quickSyncBtn" title="Sync with GitHub" aria-label="Sync with GitHub">
+          <button type="button" class="icon-btn" id="quickSyncBtn" title="Sync Vault Now" aria-label="Sync Vault Now">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="quickDarkBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
-            <svg id="darkModeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
             </svg>
           </button>
           <button type="button" class="icon-btn" id="openSettingsBtn" title="Settings" aria-label="Settings">
@@ -1207,7 +1172,7 @@
         </div>
       </div>
 
-      <!-- Row 2: Notes Counter Pill + Adlan/Azfa Accent Switcher -->
+      <!-- Row 2: Notes Counter Pill + Light / Dark Mode Switcher -->
       <div class="control-strip">
         <div class="stats-chip num" id="notesStatsChip">
           <span><strong id="totalNotesCount">0</strong> Notes</span>
@@ -1215,12 +1180,9 @@
           <span><strong id="pinnedNotesCount">0</strong> Pinned</span>
         </div>
 
-        <div class="profile-wrap">
-          <span class="logging-lbl">Theme:</span>
-          <div class="profile-toggle" title="Personal Accent Theme">
-            <button id="btnProfAdlan" class="profile-opt active-adlan" type="button">Adlan</button>
-            <button id="btnProfAzfa" class="profile-opt" type="button">Azfa</button>
-          </div>
+        <div class="mode-toggle" title="Appearance Mode">
+          <button id="hdrLightBtn" class="mode-opt active" type="button">☀ Light</button>
+          <button id="hdrDarkBtn" class="mode-opt" type="button">☾ Dark</button>
         </div>
       </div>
 
@@ -1307,7 +1269,7 @@
     </div>
   </div>
 
-  <!-- Settings Modal (Adrina Funds Grouped Settings Boxes) -->
+  <!-- Settings Modal (Matching Adrina Funds Streamlined Vault Setup) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1315,65 +1277,54 @@
         <button type="button" class="icon-btn" id="closeSettingsBtn">✕</button>
       </div>
 
-      <!-- Appearance & Accent Theme -->
+      <!-- Appearance (Light / Dark Mode) -->
       <div class="settings-box">
-        <h4>Appearance &amp; Profile Accent</h4>
-        <p>Switch between daylight and dark mode, or pick your personal accent theme.</p>
-        <div class="form-group" style="margin-bottom: 8px;">
-          <div class="seg-control">
-            <button type="button" id="setLightBtn" class="seg-btn active">☀ Light</button>
-            <button type="button" id="setDarkBtn" class="seg-btn">☾ Dark</button>
-          </div>
-        </div>
+        <h4>Appearance</h4>
+        <p>Switch between daylight and dark mode on this device.</p>
         <div class="seg-control">
-          <button type="button" id="setAdlanBtn" class="seg-btn active">Adlan (Blue)</button>
-          <button type="button" id="setAzfaBtn" class="seg-btn">Azfa (Pink)</button>
+          <button type="button" id="setLightBtn" class="seg-btn active">☀ Light</button>
+          <button type="button" id="setDarkBtn" class="seg-btn">☾ Dark</button>
         </div>
       </div>
 
-      <!-- GitHub Private Backup Sync -->
+      <!-- Private GitHub Vault Sync (Pre-configured to AdlanAkmal21/NoteFlow-Data) -->
       <div class="settings-box">
-        <h4>Private GitHub Backup Sync (data.json)</h4>
-        <p>Syncs your notes directly to your private GitHub repository. Your token stays stored locally on this device only.</p>
-        <div class="form-row form-group">
-          <input type="text" id="ghOwner" class="text-input" placeholder="Username (e.g. adlanakmal21)" />
-          <input type="text" id="ghRepo" class="text-input" placeholder="Repo (e.g. noteflow-data)" />
-        </div>
-        <div class="form-row form-group">
-          <input type="text" id="ghBranch" class="text-input" placeholder="Branch (default: main)" />
-          <input type="text" id="ghPath" class="text-input" placeholder="Path (default: data.json)" />
+        <h4>Private GitHub Sync</h4>
+        <p>Syncs directly to your private <strong>AdlanAkmal21/NoteFlow-Data</strong> repository (<code>data.json</code>). Your fine-grained token stays stored privately in local storage on this device only.</p>
+        <div class="repo-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="repoTargetLabel">AdlanAkmal21/NoteFlow-Data • data.json</span>
         </div>
         <div class="form-group">
-          <input type="password" id="ghToken" class="text-input" placeholder="GitHub Personal Access Token" />
+          <label class="field-label" for="ghToken">Fine-Grained Access Token</label>
+          <input type="password" id="ghToken" class="text-input" placeholder="github_pat_..." />
         </div>
-        <div class="form-row">
-          <button type="button" class="btn-primary" id="pushGithubBtn" style="width:100%;">Push to GitHub</button>
-          <button type="button" class="btn-secondary" id="pullGithubBtn" style="width:100%;">Pull from GitHub</button>
-        </div>
+        <button type="button" class="btn-primary" id="saveVaultBtn" style="width:100%;">Save &amp; Sync Now</button>
       </div>
 
       <!-- Optional AI Organise -->
       <div class="settings-box">
         <h4>AI Organise (Optional Gemini API Key)</h4>
         <p>Used only when you tap <strong>AI Organise</strong> to tidy messy English/Malay notes, extract checklists, and classify Unorganised items.</p>
-        <input type="password" id="geminiApiKey" class="text-input" placeholder="AIza... (stored locally on this device)" />
+        <div class="form-group" style="margin-bottom: 10px;">
+          <input type="password" id="geminiApiKey" class="text-input" placeholder="AIza... (stored locally on this device)" />
+        </div>
+        <button type="button" class="btn-secondary" id="saveAiKeyBtn" style="width:100%;">Save API Key</button>
       </div>
 
       <!-- Local JSON Backup & Data Management -->
-      <div class="settings-box" style="margin-bottom: 6px;">
-        <h4>Local JSON Backup &amp; Data</h4>
-        <p>Export or restore a full JSON snapshot of your notes anytime.</p>
+      <div class="settings-box" style="margin-bottom: 0;">
+        <h4>Data Export &amp; Backup</h4>
+        <p>Download or restore a full JSON snapshot of your local notes anytime.</p>
         <div class="form-row" style="margin-bottom: 10px;">
-          <button type="button" class="btn-secondary" id="exportJsonBtn" style="width:100%;">Export JSON</button>
+          <button type="button" class="btn-secondary" id="exportJsonBtn" style="width:100%;">Backup JSON</button>
           <label class="btn-secondary" style="cursor:pointer;width:100%;">
-            Import JSON
+            Restore JSON
             <input type="file" id="importJsonInput" accept="application/json" hidden />
           </label>
         </div>
         <button type="button" class="btn-danger" id="clearAllNotesBtn">Clear All Notes</button>
       </div>
-
-      <button type="button" class="btn-primary" id="saveSettingsBtn" style="width:100%;margin-top:8px;">Save Settings</button>
     </div>
   </div>
 
@@ -1383,6 +1334,17 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'noteflow_local_snapshot_v1';
+    const PREFS_KEY = 'noteflow_device_prefs_v1';
+
+    const DEFAULT_PREFS = {
+      dark: false,
+      ghOwner: 'AdlanAkmal21',
+      ghRepo: 'NoteFlow-Data',
+      ghToken: '',
+      geminiApiKey: ''
+    };
+
     const CATEGORIES = [
       { id: 'All', icon: '🗂️' },
       { id: 'Unorganised', icon: '📥' },
@@ -1431,194 +1393,180 @@
       }
     ];
 
-    let state = {
-      notes: [],
-      activeCategory: 'All',
-      searchQuery: '',
-      editingNoteId: null,
-      draftPhotos: [],
-      ui: {
-        darkMode: false,
-        profileTheme: 'adlan' // 'adlan' | 'azfa'
-      },
-      settings: {
-        ghOwner: '',
-        ghRepo: '',
-        ghBranch: 'main',
-        ghPath: 'data.json',
-        ghToken: '',
-        geminiApiKey: '',
-        lastSync: ''
-      }
-    };
+    function createFreshSnapshot() {
+      return {
+        notes: [],
+        deletedIds: [],
+        updatedAt: 0
+      };
+    }
 
-    // --- Theme & Dark Mode Persistence (Matching Adrina Funds) ---
-    function loadUiPrefs() {
+    function loadPrefs() {
       try {
-        const saved = JSON.parse(localStorage.getItem('noteflow_ui_prefs') || '{}');
-        if (typeof saved.darkMode === 'boolean') state.ui.darkMode = saved.darkMode;
-        if (saved.profileTheme === 'azfa' || saved.profileTheme === 'adlan') {
-          state.ui.profileTheme = saved.profileTheme;
+        const raw = localStorage.getItem(PREFS_KEY);
+        const legacy = localStorage.getItem('noteflow_settings');
+        const parsed = raw ? JSON.parse(raw) : (legacy ? JSON.parse(legacy) : {});
+        return {
+          ...DEFAULT_PREFS,
+          ...parsed,
+          ghOwner: (parsed.ghOwner || DEFAULT_PREFS.ghOwner).trim(),
+          ghRepo: (parsed.ghRepo || DEFAULT_PREFS.ghRepo).trim()
+        };
+      } catch (e) {
+        return { ...DEFAULT_PREFS };
+      }
+    }
+
+    function normalizeSnapshot(raw) {
+      if (!raw || typeof raw !== 'object') return createFreshSnapshot();
+      const rawNotes = Array.isArray(raw) ? raw : (Array.isArray(raw.notes) ? raw.notes : []);
+      const deletedIds = Array.isArray(raw.deletedIds) ? [...new Set(raw.deletedIds.map(String))] : [];
+      const deletedSet = new Set(deletedIds);
+
+      const notes = rawNotes
+        .filter((n) => n && n.id && !deletedSet.has(String(n.id)))
+        .map((n) => ({
+          id: String(n.id),
+          title: String(n.title || ''),
+          category: String(n.category || 'Unorganised'),
+          htmlContent: String(n.htmlContent || ''),
+          plainText: String(n.plainText || ''),
+          photos: Array.isArray(n.photos) ? n.photos : [],
+          threads: Array.isArray(n.threads) ? n.threads : [],
+          pinned: !!n.pinned,
+          createdAt: n.createdAt || new Date().toISOString(),
+          updatedAt: n.updatedAt || n.createdAt || new Date().toISOString()
+        }));
+
+      return {
+        notes,
+        deletedIds,
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+
+    function loadInitialSnapshot() {
+      try {
+        const rawStr = localStorage.getItem(STORAGE_KEY);
+        if (!rawStr) return null;
+        return normalizeSnapshot(JSON.parse(rawStr));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let prefs = loadPrefs();
+    let snapshot = loadInitialSnapshot() || createFreshSnapshot();
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let editingNoteId = null;
+    let draftPhotos = [];
+    let vaultSha = null;
+    let isSyncing = false;
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    }
+
+    function saveLocalSnapshot() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      } catch (err) {
+        console.error('localStorage save error:', err);
+        showToast('Storage full — try smaller photos or export backup');
+      }
+    }
+
+    function recordTombstone(id) {
+      if (!id) return;
+      const set = new Set((snapshot.deletedIds || []).map(String));
+      set.add(String(id));
+      snapshot.deletedIds = Array.from(set).slice(-300);
+    }
+
+    // One-time seamless migration from legacy IndexedDB if localStorage snapshot wasn't created yet
+    function migrateLegacyIndexedDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve([]);
+        try {
+          const req = indexedDB.open('NoteFlowDB', 1);
+          req.onupgradeneeded = () => {
+            // Did not exist before
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('notes')) {
+              db.close();
+              return resolve([]);
+            }
+            const tx = db.transaction('notes', 'readonly');
+            const getAll = tx.objectStore('notes').getAll();
+            getAll.onsuccess = () => {
+              const res = getAll.result || [];
+              db.close();
+              resolve(res);
+            };
+            getAll.onerror = () => {
+              db.close();
+              resolve([]);
+            };
+          };
+          req.onerror = () => resolve([]);
+        } catch (e) {
+          resolve([]);
         }
-      } catch (e) {}
-      applyUiTheme();
+      });
     }
 
-    function saveUiPrefs() {
-      localStorage.setItem('noteflow_ui_prefs', JSON.stringify(state.ui));
+    // --- Toast & Sync Pill Helpers ---
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
-    function applyUiTheme() {
-      document.body.classList.toggle('dark', !!state.ui.darkMode);
-      document.body.classList.toggle('theme-azfa', state.ui.profileTheme === 'azfa');
+    function setSyncStatus(status, text) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncSubtitle');
+      const btn = document.getElementById('quickSyncBtn');
+      if (dot) dot.className = 'sync-dot' + (status ? ` ${status}` : '');
+      if (lbl) lbl.textContent = text;
+      if (btn) {
+        if (status === 'syncing') btn.classList.add('spinning');
+        else btn.classList.remove('spinning');
+      }
+    }
 
-      // Update meta theme-color dynamically
+    // --- Dark Mode Theme ---
+    function applyThemeAndControls() {
+      document.body.classList.toggle('dark', !!prefs.dark);
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) {
-        metaTheme.setAttribute('content', state.ui.darkMode ? '#0b1120' : '#f8fafc');
+        metaTheme.setAttribute('content', prefs.dark ? '#0b1120' : '#f8fafc');
       }
 
-      // Header profile toggle buttons
-      const btnAdlan = document.getElementById('btnProfAdlan');
-      const btnAzfa = document.getElementById('btnProfAzfa');
-      if (btnAdlan && btnAzfa) {
-        btnAdlan.className = `profile-opt ${state.ui.profileTheme === 'adlan' ? 'active-adlan' : ''}`;
-        btnAzfa.className = `profile-opt ${state.ui.profileTheme === 'azfa' ? 'active-azfa' : ''}`;
+      const hdrLight = document.getElementById('hdrLightBtn');
+      const hdrDark = document.getElementById('hdrDarkBtn');
+      if (hdrLight && hdrDark) {
+        hdrLight.classList.toggle('active', !prefs.dark);
+        hdrDark.classList.toggle('active', !!prefs.dark);
       }
 
-      // Header dark mode icon (Sun when dark, Moon when light)
-      const darkIcon = document.getElementById('darkModeIcon');
-      if (darkIcon) {
-        darkIcon.innerHTML = state.ui.darkMode
-          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
-          : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
-      }
-
-      // Settings modal segmented buttons
       const setLight = document.getElementById('setLightBtn');
       const setDark = document.getElementById('setDarkBtn');
       if (setLight && setDark) {
-        setLight.classList.toggle('active', !state.ui.darkMode);
-        setDark.classList.toggle('active', !!state.ui.darkMode);
+        setLight.classList.toggle('active', !prefs.dark);
+        setDark.classList.toggle('active', !!prefs.dark);
       }
-
-      const setAdlan = document.getElementById('setAdlanBtn');
-      const setAzfa = document.getElementById('setAzfaBtn');
-      if (setAdlan && setAzfa) {
-        setAdlan.classList.toggle('active', state.ui.profileTheme === 'adlan');
-        setAzfa.classList.toggle('active', state.ui.profileTheme === 'azfa');
-      }
-    }
-
-    function setProfileTheme(theme) {
-      state.ui.profileTheme = theme === 'azfa' ? 'azfa' : 'adlan';
-      saveUiPrefs();
-      applyUiTheme();
     }
 
     function setDarkMode(isDark) {
-      state.ui.darkMode = !!isDark;
-      saveUiPrefs();
-      applyUiTheme();
-    }
-
-    // --- IndexedDB Layer ---
-    const DB_NAME = 'NoteFlowDB';
-    const DB_VERSION = 1;
-    const STORE_NAME = 'notes';
-
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbGetAllNotes() {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbSaveNote(note) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(note);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function dbDeleteNote(id) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function dbReplaceAllNotes(notes) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        store.clear();
-        notes.forEach((n) => store.put(n));
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    // --- Settings Persistence ---
-    function loadSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem('noteflow_settings') || '{}');
-        state.settings = { ...state.settings, ...saved };
-      } catch (e) {}
-      updateSyncSubtitle();
-    }
-
-    function saveSettingsToStorage() {
-      localStorage.setItem('noteflow_settings', JSON.stringify(state.settings));
-      updateSyncSubtitle();
-    }
-
-    function setSyncStatus(status, customLabel) {
-      const dot = document.getElementById('syncDot');
-      const el = document.getElementById('syncSubtitle');
-      if (dot) {
-        dot.className = 'sync-dot' + (status && status !== 'ready' ? ` ${status}` : '');
-      }
-      if (customLabel && el) {
-        el.textContent = customLabel;
-      }
-    }
-
-    function updateSyncSubtitle() {
-      const el = document.getElementById('syncSubtitle');
-      const dot = document.getElementById('syncDot');
-      if (dot) dot.className = 'sync-dot';
-      if (state.settings.ghOwner && state.settings.ghRepo) {
-        el.textContent = state.settings.lastSync
-          ? `Synced • ${state.settings.lastSync}`
-          : `Vault: ${state.settings.ghOwner}/${state.settings.ghRepo}`;
-      } else {
-        el.textContent = 'Offline Ready • Local IndexedDB';
-      }
+      prefs.dark = !!isDark;
+      savePrefs();
+      applyThemeAndControls();
     }
 
     // --- Smart Bilingual Auto-Sorter ---
@@ -1640,16 +1588,6 @@
         }
       }
       return 'Unorganised';
-    }
-
-    // --- Toast Helper ---
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
     }
 
     // --- Formatting & Sanitization Helpers ---
@@ -1735,8 +1673,8 @@
     function updateHeaderCounters() {
       const totalEl = document.getElementById('totalNotesCount');
       const pinnedEl = document.getElementById('pinnedNotesCount');
-      if (totalEl) totalEl.textContent = state.notes.length;
-      if (pinnedEl) pinnedEl.textContent = state.notes.filter((n) => n.pinned).length;
+      if (totalEl) totalEl.textContent = snapshot.notes.length;
+      if (pinnedEl) pinnedEl.textContent = snapshot.notes.filter((n) => n.pinned).length;
     }
 
     function renderTabs() {
@@ -1745,24 +1683,24 @@
       bar.innerHTML = '';
       CATEGORIES.forEach((cat) => {
         const count = cat.id === 'All'
-          ? state.notes.length
-          : state.notes.filter((n) => n.category === cat.id).length;
+          ? snapshot.notes.length
+          : snapshot.notes.filter((n) => n.category === cat.id).length;
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `cat-pill ${state.activeCategory === cat.id ? 'active' : ''}`;
+        btn.className = `cat-pill ${activeCategory === cat.id ? 'active' : ''}`;
         btn.innerHTML = `<span>${cat.icon}</span><span>${cat.id}</span><span class="count num">${count}</span>`;
         btn.onclick = () => {
-          state.activeCategory = cat.id;
+          activeCategory = cat.id;
           renderTabs();
           renderFeed();
         };
         bar.appendChild(btn);
       });
 
-      const unorgCount = state.notes.filter((n) => n.category === 'Unorganised').length;
+      const unorgCount = snapshot.notes.filter((n) => n.category === 'Unorganised').length;
       const banner = document.getElementById('unorganisedBanner');
-      if (unorgCount > 0 && (state.activeCategory === 'All' || state.activeCategory === 'Unorganised')) {
+      if (unorgCount > 0 && (activeCategory === 'All' || activeCategory === 'Unorganised')) {
         document.getElementById('unorganisedBannerText').textContent =
           `${unorgCount} unorganised note${unorgCount > 1 ? 's' : ''} ready to sort`;
         banner.classList.add('show');
@@ -1773,10 +1711,10 @@
 
     function renderFeed() {
       const feed = document.getElementById('notesFeed');
-      const q = state.searchQuery.trim().toLowerCase();
+      const q = searchQuery.trim().toLowerCase();
 
-      let filtered = state.notes.filter((note) => {
-        const matchCat = state.activeCategory === 'All' || note.category === state.activeCategory;
+      let filtered = snapshot.notes.filter((note) => {
+        const matchCat = activeCategory === 'All' || note.category === activeCategory;
         if (!matchCat) return false;
         if (!q) return true;
         const inTitle = (note.title || '').toLowerCase().includes(q);
@@ -1869,9 +1807,172 @@
       });
     }
 
+    function renderAll() {
+      applyThemeAndControls();
+      renderTabs();
+      renderFeed();
+    }
+
+    // ==========================================================================
+    // 7. PRIVATE GITHUB VAULT SYNC ENGINE (Matching Adrina Funds)
+    // ==========================================================================
+    function encodeUTF8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function decodeUTF8Base64(b64) {
+      const clean = b64.replace(/\s+/g, '');
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function mergeSnapshots(localSnap, remoteSnap) {
+      const mergedDeleted = [...new Set([
+        ...(remoteSnap.deletedIds || []).map(String),
+        ...(localSnap.deletedIds || []).map(String)
+      ])].slice(-300);
+      const deletedSet = new Set(mergedDeleted);
+
+      const noteMap = new Map();
+      (remoteSnap.notes || []).forEach((n) => {
+        if (!deletedSet.has(String(n.id))) noteMap.set(String(n.id), n);
+      });
+      (localSnap.notes || []).forEach((n) => {
+        if (deletedSet.has(String(n.id))) return;
+        const existing = noteMap.get(String(n.id));
+        if (!existing || new Date(n.updatedAt) >= new Date(existing.updatedAt)) {
+          noteMap.set(String(n.id), n);
+        }
+      });
+
+      return normalizeSnapshot({
+        notes: Array.from(noteMap.values()),
+        deletedIds: mergedDeleted,
+        updatedAt: Math.max(localSnap.updatedAt || 0, remoteSnap.updatedAt || 0, Date.now())
+      });
+    }
+
+    async function syncWithGitHub(pushAfterPull = false, retryCount = 0) {
+      if (!prefs.ghToken || !prefs.ghOwner || !prefs.ghRepo) {
+        setSyncStatus('offline', 'Local only');
+        return;
+      }
+      if (isSyncing && retryCount === 0) return;
+      isSyncing = true;
+      setSyncStatus('syncing', 'Syncing...');
+
+      const baseRepoUrl = `https://api.github.com/repos/${encodeURIComponent(prefs.ghOwner)}/${encodeURIComponent(prefs.ghRepo)}`;
+      const apiUrl = `${baseRepoUrl}/contents/data.json`;
+      const headers = {
+        'Authorization': `Bearer ${prefs.ghToken}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+
+      try {
+        const res = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+        let remoteData = null;
+
+        if (res.status === 200) {
+          const json = await res.json();
+          vaultSha = json.sha;
+          let rawB64 = json.content || '';
+          // Fallback to Git Blobs API when data.json with photos exceeds 1 MB
+          if (!rawB64 && json.sha) {
+            const blobRes = await fetch(`${baseRepoUrl}/git/blobs/${encodeURIComponent(json.sha)}`, { headers, cache: 'no-store' });
+            if (!blobRes.ok) throw new Error(`Blob HTTP ${blobRes.status}`);
+            const blobJson = await blobRes.json();
+            rawB64 = blobJson.content || '';
+          }
+          const decoded = decodeUTF8Base64(rawB64);
+          remoteData = normalizeSnapshot(JSON.parse(decoded));
+        } else if (res.status === 404) {
+          vaultSha = null;
+        } else {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        if (remoteData) {
+          if (retryCount > 0) {
+            snapshot = mergeSnapshots(snapshot, remoteData);
+            saveLocalSnapshot();
+            renderAll();
+            pushAfterPull = true;
+          } else if (!pushAfterPull) {
+            if ((remoteData.updatedAt || 0) > (snapshot.updatedAt || 0)) {
+              snapshot = remoteData;
+              saveLocalSnapshot();
+              renderAll();
+            } else if ((snapshot.updatedAt || 0) > (remoteData.updatedAt || 0)) {
+              pushAfterPull = true;
+            }
+          }
+        } else if ((snapshot.notes || []).length > 0) {
+          pushAfterPull = true;
+        }
+
+        if (pushAfterPull) {
+          const payload = {
+            app: 'NoteFlow',
+            notes: snapshot.notes,
+            deletedIds: snapshot.deletedIds,
+            updatedAt: snapshot.updatedAt || Date.now()
+          };
+          const contentB64 = encodeUTF8Base64(JSON.stringify(payload, null, 2));
+          const body = {
+            message: `Sync NoteFlow (${snapshot.notes.length} notes • ${new Date().toISOString()})`,
+            content: contentB64
+          };
+          if (vaultSha) body.sha = vaultSha;
+
+          const putRes = await fetch(apiUrl, {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+
+          if (putRes.status === 409 && retryCount < 2) {
+            isSyncing = false;
+            return syncWithGitHub(true, retryCount + 1);
+          }
+
+          if (!putRes.ok) throw new Error(`Write HTTP ${putRes.status}`);
+          const putJson = await putRes.json();
+          if (putJson.content && putJson.content.sha) {
+            vaultSha = putJson.content.sha;
+          }
+        }
+
+        setSyncStatus('', 'Synced');
+      } catch (err) {
+        console.error('NoteFlow sync error:', err);
+        setSyncStatus('error', 'Sync issue');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function commitStateChange(toastMsg) {
+      snapshot.updatedAt = Date.now();
+      saveLocalSnapshot();
+      renderAll();
+      if (toastMsg) showToast(toastMsg);
+      syncWithGitHub(true);
+    }
+
     // --- Interactive Checklist Toggle on Feed ---
-    async function toggleChecklistItem(noteId, checkIndex) {
-      const note = state.notes.find((n) => n.id === noteId);
+    function toggleChecklistItem(noteId, checkIndex) {
+      const note = snapshot.notes.find((n) => n.id === noteId);
       if (!note) return;
       const wrapper = document.createElement('div');
       wrapper.innerHTML = note.htmlContent;
@@ -1882,52 +1983,45 @@
         if (box) box.textContent = rows[checkIndex].classList.contains('done') ? '✓' : '';
         note.htmlContent = wrapper.innerHTML;
         note.updatedAt = new Date().toISOString();
-        await dbSaveNote(note);
-        renderFeed();
+        commitStateChange();
       }
     }
 
     // --- Pin, Delete, Threads ---
-    async function togglePin(noteId) {
-      const note = state.notes.find((n) => n.id === noteId);
+    function togglePin(noteId) {
+      const note = snapshot.notes.find((n) => n.id === noteId);
       if (!note) return;
       note.pinned = !note.pinned;
-      await dbSaveNote(note);
-      renderTabs();
-      renderFeed();
-      showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+      note.updatedAt = new Date().toISOString();
+      commitStateChange(note.pinned ? 'Note pinned' : 'Note unpinned');
     }
 
-    async function deleteNote(noteId) {
+    function deleteNote(noteId) {
       if (!confirm('Delete this note?')) return;
-      state.notes = state.notes.filter((n) => n.id !== noteId);
-      await dbDeleteNote(noteId);
-      renderTabs();
-      renderFeed();
-      showToast('Note deleted');
+      recordTombstone(noteId);
+      snapshot.notes = snapshot.notes.filter((n) => n.id !== noteId);
+      commitStateChange('Note deleted');
     }
 
-    async function addThread(e, noteId) {
+    function addThread(e, noteId) {
       e.preventDefault();
       const input = e.target.querySelector('input');
       const text = input.value.trim();
       if (!text) return;
-      const note = state.notes.find((n) => n.id === noteId);
+      const note = snapshot.notes.find((n) => n.id === noteId);
       if (!note) return;
       note.threads = note.threads || [];
       note.threads.push({ text, createdAt: new Date().toISOString() });
       note.updatedAt = new Date().toISOString();
-      await dbSaveNote(note);
-      renderFeed();
-      showToast('Follow-up added');
+      commitStateChange('Follow-up added');
     }
 
-    async function deleteThread(noteId, idx) {
-      const note = state.notes.find((n) => n.id === noteId);
+    function deleteThread(noteId, idx) {
+      const note = snapshot.notes.find((n) => n.id === noteId);
       if (!note || !note.threads) return;
       note.threads.splice(idx, 1);
-      await dbSaveNote(note);
-      renderFeed();
+      note.updatedAt = new Date().toISOString();
+      commitStateChange('Follow-up removed');
     }
 
     function openLightbox(src) {
@@ -1948,12 +2042,12 @@
     }
 
     function openNewNoteModal() {
-      state.editingNoteId = null;
-      state.draftPhotos = [];
+      editingNoteId = null;
+      draftPhotos = [];
       document.getElementById('editorModalTitle').textContent = 'New Quick Note';
       document.getElementById('noteTitleInput').value = '';
       document.getElementById('noteCategorySelect').value =
-        state.activeCategory !== 'All' ? state.activeCategory : 'AUTO';
+        activeCategory !== 'All' ? activeCategory : 'AUTO';
       document.getElementById('noteEditorArea').innerHTML = '';
       renderDraftPhotos();
       document.getElementById('editorModal').classList.add('open');
@@ -1961,10 +2055,10 @@
     }
 
     function openEditNote(noteId) {
-      const note = state.notes.find((n) => n.id === noteId);
+      const note = snapshot.notes.find((n) => n.id === noteId);
       if (!note) return;
-      state.editingNoteId = note.id;
-      state.draftPhotos = [...(note.photos || [])];
+      editingNoteId = note.id;
+      draftPhotos = [...(note.photos || [])];
       document.getElementById('editorModalTitle').textContent = 'Edit Note';
       document.getElementById('noteTitleInput').value = note.title || '';
       document.getElementById('noteCategorySelect').value = note.category;
@@ -1979,7 +2073,7 @@
 
     function renderDraftPhotos() {
       const wrap = document.getElementById('editorPhotosPreview');
-      wrap.innerHTML = state.draftPhotos.map((src, idx) => `
+      wrap.innerHTML = draftPhotos.map((src, idx) => `
         <div class="editor-photo-wrap">
           <img src="${src}" alt="Preview" />
           <button type="button" class="remove-photo-btn" onclick="removeDraftPhoto(${idx})">✕</button>
@@ -1988,7 +2082,7 @@
     }
 
     function removeDraftPhoto(idx) {
-      state.draftPhotos.splice(idx, 1);
+      draftPhotos.splice(idx, 1);
       renderDraftPhotos();
     }
 
@@ -2000,7 +2094,7 @@
           const img = new Image();
           img.onerror = () => reject(new Error('Unsupported or corrupted image'));
           img.onload = () => {
-            const maxDim = 1024;
+            const maxDim = 900;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -2011,7 +2105,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
+            resolve(canvas.toDataURL('image/jpeg', 0.74));
           };
           img.src = e.target.result;
         };
@@ -2038,7 +2132,7 @@
       for (const f of files) {
         try {
           const dataUrl = await compressImage(f);
-          state.draftPhotos.push(dataUrl);
+          draftPhotos.push(dataUrl);
         } catch (err) {
           showToast(err.message || 'Could not attach image');
         }
@@ -2049,7 +2143,7 @@
 
     // --- Optional AI Organise (Gemini API with graceful offline fallback) ---
     async function runAiOrganise(title, plainText) {
-      const apiKey = state.settings.geminiApiKey.trim();
+      const apiKey = (prefs.geminiApiKey || '').trim();
       const validCats = CATEGORIES.filter((c) => c.id !== 'All').map((c) => c.id);
 
       if (!apiKey) {
@@ -2134,7 +2228,7 @@ Note: ${plainText}`;
 
     // Batch sort Unorganised notes
     document.getElementById('batchOrganiseBtn').onclick = async () => {
-      const unorg = state.notes.filter((n) => n.category === 'Unorganised');
+      const unorg = snapshot.notes.filter((n) => n.category === 'Unorganised');
       if (!unorg.length) return;
       const btn = document.getElementById('batchOrganiseBtn');
       btn.disabled = true;
@@ -2147,26 +2241,27 @@ Note: ${plainText}`;
             note.category = res.category;
             if (!note.title && res.title) note.title = res.title;
             note.updatedAt = new Date().toISOString();
-            await dbSaveNote(note);
             moved++;
           }
         } catch (e) {}
       }
       btn.disabled = false;
       btn.textContent = 'Auto-Sort';
-      renderTabs();
-      renderFeed();
-      showToast(moved > 0 ? `Sorted ${moved} note${moved > 1 ? 's' : ''}!` : 'No clear category match yet');
+      if (moved > 0) {
+        commitStateChange(`Sorted ${moved} note${moved > 1 ? 's' : ''}!`);
+      } else {
+        showToast('No clear category match yet');
+      }
     };
 
     // Save Note
-    document.getElementById('saveNoteBtn').onclick = async () => {
+    document.getElementById('saveNoteBtn').onclick = () => {
       const titleInput = document.getElementById('noteTitleInput').value.trim();
       const editor = document.getElementById('noteEditorArea');
       const htmlContent = editor.innerHTML.trim();
       const plainText = editor.innerText.trim();
 
-      if (!titleInput && !plainText && state.draftPhotos.length === 0) {
+      if (!titleInput && !plainText && draftPhotos.length === 0) {
         showToast('Note is empty');
         return;
       }
@@ -2177,16 +2272,15 @@ Note: ${plainText}`;
       }
 
       const now = new Date().toISOString();
-      if (state.editingNoteId) {
-        const existing = state.notes.find((n) => n.id === state.editingNoteId);
+      if (editingNoteId) {
+        const existing = snapshot.notes.find((n) => n.id === editingNoteId);
         if (existing) {
           existing.title = titleInput;
           existing.category = selectedCat;
           existing.htmlContent = htmlContent;
           existing.plainText = plainText;
-          existing.photos = [...state.draftPhotos];
+          existing.photos = [...draftPhotos];
           existing.updatedAt = now;
-          await dbSaveNote(existing);
         }
       } else {
         const newNote = {
@@ -2195,171 +2289,25 @@ Note: ${plainText}`;
           category: selectedCat,
           htmlContent,
           plainText,
-          photos: [...state.draftPhotos],
+          photos: [...draftPhotos],
           threads: [],
           pinned: false,
           createdAt: now,
           updatedAt: now
         };
-        state.notes.unshift(newNote);
-        await dbSaveNote(newNote);
+        snapshot.notes.unshift(newNote);
       }
 
       closeEditorModal();
-      renderTabs();
-      renderFeed();
-      showToast(`Saved to ${selectedCat}`);
+      commitStateChange(`Saved to ${selectedCat}`);
     };
-
-    // --- GitHub Private Repo Sync (Contents + Git Blobs API) ---
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let binary = '';
-      const chunkSize = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
-      }
-      return btoa(binary);
-    }
-
-    function base64ToUtf8(b64) {
-      const binary = atob(b64.replace(/\r?\n/g, ''));
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return new TextDecoder().decode(bytes);
-    }
-
-    function encodeGitHubPath(pathStr) {
-      return (pathStr || 'data.json')
-        .replace(/^\/+/, '')
-        .split('/')
-        .map(encodeURIComponent)
-        .join('/');
-    }
-
-    async function pushToGitHub() {
-      const { ghOwner, ghRepo, ghBranch, ghPath, ghToken } = state.settings;
-      if (!ghOwner || !ghRepo || !ghToken) {
-        openSettingsModal();
-        showToast('Configure GitHub repo & token first');
-        return;
-      }
-
-      const encodedPath = encodeGitHubPath(ghPath);
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}/contents/${encodedPath}`;
-      const headers = {
-        Authorization: `Bearer ${ghToken}`,
-        Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      const syncBtn = document.getElementById('quickSyncBtn');
-      syncBtn.classList.add('spinning');
-      setSyncStatus('syncing', 'Syncing to GitHub...');
-      try {
-        let sha = undefined;
-        const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch || 'main')}`, { headers });
-        if (checkRes.ok) {
-          const existing = await checkRes.json();
-          sha = existing.sha;
-        }
-
-        const payload = {
-          app: 'NoteFlow',
-          exportedAt: new Date().toISOString(),
-          notes: state.notes
-        };
-
-        const putRes = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({
-            message: `NoteFlow sync (${state.notes.length} notes)`,
-            content: utf8ToBase64(JSON.stringify(payload, null, 2)),
-            branch: ghBranch || 'main',
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          throw new Error(err.message || `HTTP ${putRes.status}`);
-        }
-
-        state.settings.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        saveSettingsToStorage();
-        showToast('Synced to GitHub ✓');
-      } catch (err) {
-        setSyncStatus('error', 'Sync error');
-        showToast(`GitHub Push failed: ${err.message}`);
-      } finally {
-        syncBtn.classList.remove('spinning');
-      }
-    }
-
-    async function pullFromGitHub() {
-      const { ghOwner, ghRepo, ghBranch, ghPath, ghToken } = state.settings;
-      if (!ghOwner || !ghRepo || !ghToken) {
-        openSettingsModal();
-        showToast('Configure GitHub repo & token first');
-        return;
-      }
-
-      const encodedPath = encodeGitHubPath(ghPath);
-      const baseRepoUrl = `https://api.github.com/repos/${encodeURIComponent(ghOwner)}/${encodeURIComponent(ghRepo)}`;
-      const apiUrl = `${baseRepoUrl}/contents/${encodedPath}?ref=${encodeURIComponent(ghBranch || 'main')}`;
-      const headers = {
-        Authorization: `Bearer ${ghToken}`,
-        Accept: 'application/vnd.github+json'
-      };
-
-      const syncBtn = document.getElementById('quickSyncBtn');
-      syncBtn.classList.add('spinning');
-      setSyncStatus('syncing', 'Pulling from GitHub...');
-      try {
-        const res = await fetch(apiUrl, { headers });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        let rawContentB64 = data.content || '';
-        if (!rawContentB64 && data.sha) {
-          const blobRes = await fetch(`${baseRepoUrl}/git/blobs/${encodeURIComponent(data.sha)}`, { headers });
-          if (!blobRes.ok) throw new Error(`Blob HTTP ${blobRes.status}`);
-          const blobData = await blobRes.json();
-          rawContentB64 = blobData.content || '';
-        }
-
-        const decoded = JSON.parse(base64ToUtf8(rawContentB64));
-        if (Array.isArray(decoded.notes)) {
-          state.notes = decoded.notes;
-          await dbReplaceAllNotes(state.notes);
-          state.settings.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          saveSettingsToStorage();
-          renderTabs();
-          renderFeed();
-          showToast(`Pulled ${state.notes.length} notes from GitHub ✓`);
-        } else {
-          throw new Error('Invalid notes format');
-        }
-      } catch (err) {
-        setSyncStatus('error', 'Pull error');
-        showToast(`GitHub Pull failed: ${err.message}`);
-      } finally {
-        syncBtn.classList.remove('spinning');
-      }
-    }
 
     // --- Settings Modal ---
     function openSettingsModal() {
-      document.getElementById('ghOwner').value = state.settings.ghOwner || '';
-      document.getElementById('ghRepo').value = state.settings.ghRepo || '';
-      document.getElementById('ghBranch').value = state.settings.ghBranch || 'main';
-      document.getElementById('ghPath').value = state.settings.ghPath || 'data.json';
-      document.getElementById('ghToken').value = state.settings.ghToken || '';
-      document.getElementById('geminiApiKey').value = state.settings.geminiApiKey || '';
-      applyUiTheme();
+      document.getElementById('repoTargetLabel').textContent = `${prefs.ghOwner}/${prefs.ghRepo} • data.json`;
+      document.getElementById('ghToken').value = prefs.ghToken || '';
+      document.getElementById('geminiApiKey').value = prefs.geminiApiKey || '';
+      applyThemeAndControls();
       document.getElementById('settingsModal').classList.add('open');
     }
 
@@ -2367,42 +2315,55 @@ Note: ${plainText}`;
       document.getElementById('settingsModal').classList.remove('open');
     }
 
-    document.getElementById('saveSettingsBtn').onclick = () => {
-      state.settings.ghOwner = document.getElementById('ghOwner').value.trim();
-      state.settings.ghRepo = document.getElementById('ghRepo').value.trim();
-      state.settings.ghBranch = document.getElementById('ghBranch').value.trim() || 'main';
-      state.settings.ghPath = document.getElementById('ghPath').value.trim() || 'data.json';
-      state.settings.ghToken = document.getElementById('ghToken').value.trim();
-      state.settings.geminiApiKey = document.getElementById('geminiApiKey').value.trim();
-      saveSettingsToStorage();
+    document.getElementById('saveVaultBtn').onclick = () => {
+      prefs.ghToken = document.getElementById('ghToken').value.trim();
+      savePrefs();
       closeSettingsModal();
-      showToast('Settings saved locally');
+      if (prefs.ghToken) {
+        showToast('Token saved — syncing with NoteFlow-Data');
+        syncWithGitHub(false);
+      } else {
+        setSyncStatus('offline', 'Local only');
+        showToast('Token cleared — switched to local only');
+      }
+    };
+
+    document.getElementById('saveAiKeyBtn').onclick = () => {
+      prefs.geminiApiKey = document.getElementById('geminiApiKey').value.trim();
+      savePrefs();
+      showToast(prefs.geminiApiKey ? 'Gemini API key saved locally' : 'Gemini API key cleared');
     };
 
     document.getElementById('exportJsonBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify({ app: 'NoteFlow', exportedAt: new Date().toISOString(), notes: state.notes }, null, 2)], { type: 'application/json' });
+      const payload = {
+        app: 'NoteFlow',
+        exportedAt: new Date().toISOString(),
+        notes: snapshot.notes,
+        deletedIds: snapshot.deletedIds,
+        updatedAt: snapshot.updatedAt
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = `noteflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('JSON backup downloaded');
     };
 
     document.getElementById('importJsonInput').onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async (ev) => {
+      reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          const importedNotes = Array.isArray(parsed) ? parsed : parsed.notes;
-          if (!Array.isArray(importedNotes)) throw new Error('Invalid format');
-          state.notes = importedNotes;
-          await dbReplaceAllNotes(state.notes);
-          renderTabs();
-          renderFeed();
-          showToast(`Imported ${state.notes.length} notes`);
+          const imported = normalizeSnapshot(parsed);
+          snapshot = imported;
+          commitStateChange(`Restored ${snapshot.notes.length} notes`);
         } catch (err) {
           showToast('Invalid JSON backup file');
         }
@@ -2411,17 +2372,15 @@ Note: ${plainText}`;
       e.target.value = '';
     };
 
-    document.getElementById('clearAllNotesBtn').onclick = async () => {
-      if (!state.notes.length) {
+    document.getElementById('clearAllNotesBtn').onclick = () => {
+      if (!snapshot.notes.length) {
         showToast('No notes to clear');
         return;
       }
-      if (!confirm(`Clear all ${state.notes.length} notes from this device?`)) return;
-      state.notes = [];
-      await dbReplaceAllNotes([]);
-      renderTabs();
-      renderFeed();
-      showToast('All notes cleared');
+      if (!confirm(`Clear all ${snapshot.notes.length} notes from this device?`)) return;
+      snapshot.notes.forEach((n) => recordTombstone(n.id));
+      snapshot.notes = [];
+      commitStateChange('All notes cleared');
     };
 
     // --- Event Wiring ---
@@ -2430,18 +2389,20 @@ Note: ${plainText}`;
     document.getElementById('cancelEditorBtn').onclick = closeEditorModal;
     document.getElementById('openSettingsBtn').onclick = openSettingsModal;
     document.getElementById('closeSettingsBtn').onclick = closeSettingsModal;
-    document.getElementById('pushGithubBtn').onclick = pushToGitHub;
-    document.getElementById('pullGithubBtn').onclick = pullFromGitHub;
-    document.getElementById('quickSyncBtn').onclick = pushToGitHub;
+    document.getElementById('quickSyncBtn').onclick = () => {
+      if (!prefs.ghToken) {
+        openSettingsModal();
+        showToast('Paste your GitHub access token first');
+        return;
+      }
+      syncWithGitHub(false);
+    };
 
-    // Theme & Dark Mode Controls
-    document.getElementById('btnProfAdlan').onclick = () => setProfileTheme('adlan');
-    document.getElementById('btnProfAzfa').onclick = () => setProfileTheme('azfa');
-    document.getElementById('setAdlanBtn').onclick = () => setProfileTheme('adlan');
-    document.getElementById('setAzfaBtn').onclick = () => setProfileTheme('azfa');
+    // Light / Dark Mode Controls
+    document.getElementById('hdrLightBtn').onclick = () => setDarkMode(false);
+    document.getElementById('hdrDarkBtn').onclick = () => setDarkMode(true);
     document.getElementById('setLightBtn').onclick = () => setDarkMode(false);
     document.getElementById('setDarkBtn').onclick = () => setDarkMode(true);
-    document.getElementById('quickDarkBtn').onclick = () => setDarkMode(!state.ui.darkMode);
 
     document.getElementById('toggleSearchBtn').onclick = () => {
       const wrap = document.getElementById('searchWrap');
@@ -2451,14 +2412,14 @@ Note: ${plainText}`;
       if (wrap.classList.contains('open')) {
         document.getElementById('searchInput').focus();
       } else {
-        state.searchQuery = '';
+        searchQuery = '';
         document.getElementById('searchInput').value = '';
         renderFeed();
       }
     };
 
     document.getElementById('searchInput').oninput = (e) => {
-      state.searchQuery = e.target.value;
+      searchQuery = e.target.value;
       renderFeed();
     };
 
@@ -2478,48 +2439,57 @@ Note: ${plainText}`;
       }
     });
 
+    // Auto-sync when returning to the app
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncWithGitHub(false);
+    });
+
     // --- Boot App ---
     async function init() {
-      loadUiPrefs();
-      loadSettings();
       populateCategoryDropdown();
-      renderTabs();
-      renderFeed();
+      renderAll();
 
-      try {
-        state.notes = await dbGetAllNotes();
-        if (state.notes.length === 0 && !localStorage.getItem('noteflow_initialized')) {
+      // Migrate any notes stored in legacy IndexedDB if localStorage snapshot was empty
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        const legacyNotes = await migrateLegacyIndexedDB();
+        if (legacyNotes.length > 0) {
+          snapshot = normalizeSnapshot({ notes: legacyNotes, updatedAt: Date.now() });
+          saveLocalSnapshot();
+          renderAll();
+        } else if (!localStorage.getItem('noteflow_initialized')) {
           const now = new Date().toISOString();
-          state.notes = [
-            {
-              id: 'nf_welcome_1',
-              title: 'Welcome to NoteFlow ✨',
-              category: 'Ideas',
-              htmlContent: '<div class="check-row"><span class="check-box"></span><span class="check-text">Tap + to jot quick notes in English or Bahasa Melayu</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Switch between Adlan Blue, Azfa Pink &amp; Dark Mode anytime</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Connect private GitHub data.json sync in Settings</span></div>',
-              plainText: 'Tap + to jot quick notes in English or Bahasa Melayu. Switch between Adlan Blue, Azfa Pink & Dark Mode anytime. Connect private GitHub data.json sync in Settings.',
-              photos: [],
-              threads: [
-                { text: 'Tip: Rule-based sorting works 100% offline; add a Gemini API key in Settings anytime for AI Organise.', createdAt: now }
-              ],
-              pinned: true,
-              createdAt: now,
-              updatedAt: now
-            }
-          ];
-          await dbReplaceAllNotes(state.notes);
+          snapshot = normalizeSnapshot({
+            notes: [
+              {
+                id: 'nf_welcome_1',
+                title: 'Welcome to NoteFlow ✨',
+                category: 'Ideas',
+                htmlContent: '<div class="check-row"><span class="check-box"></span><span class="check-text">Tap + to jot quick notes in English or Bahasa Melayu</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Notes save instantly in localStorage on this device</span></div><div class="check-row"><span class="check-box"></span><span class="check-text">Paste your access token in Settings to auto-sync with NoteFlow-Data</span></div>',
+                plainText: 'Tap + to jot quick notes in English or Bahasa Melayu. Notes save instantly in localStorage on this device. Paste your access token in Settings to auto-sync with NoteFlow-Data.',
+                photos: [],
+                threads: [
+                  { text: 'Tip: Rule-based sorting works 100% offline; add an optional Gemini API key in Settings anytime for AI Organise.', createdAt: now }
+                ],
+                pinned: true,
+                createdAt: now,
+                updatedAt: now
+              }
+            ],
+            updatedAt: Date.now()
+          });
+          saveLocalSnapshot();
           localStorage.setItem('noteflow_initialized', '1');
+          renderAll();
         }
-        renderTabs();
-        renderFeed();
-      } catch (dbErr) {
-        console.warn('IndexedDB fallback:', dbErr);
       }
 
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
           reg.update().catch(() => {});
         }).catch(() => {});
       }
+
+      syncWithGitHub(false);
     }
 
     init();
