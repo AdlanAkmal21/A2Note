@@ -1,7 +1,7 @@
 {
-  "name": "NoteFlow \u2014 Smart Personal Notes",
-  "short_name": "NoteFlow",
-  "description": "Personal bilingual smart notes PWA with rule-based auto-sorting, optional AI organise, checklists, threaded follow-ups, and private GitHub sync.",
+  "name": "A2Note",
+  "short_name": "A2Note",
+  "description": "Bilingual smart personal notes PWA for Adlan & Azfa with rule-based auto-sorting, optional AI organise, checklists, threaded follow-ups, and GitHub sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

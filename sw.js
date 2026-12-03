@@ -1,4 +1,4 @@
-const CACHE_NAME = 'noteflow-pwa-v5';
+const CACHE_NAME = 'a2note-pwa-v1';
 const ASSETS = [
   './',
   './index.html',

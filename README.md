@@ -1,16 +1,17 @@
-# NoteFlow PWA
+# A2Note
 
-A personal, mobile-first bilingual (**English & Bahasa Melayu**) smart notes Progressive Web App styled to match **Adlan & Azfa’s Funds**—featuring Adlan’s Blue accent theme, Light & Dark modes, `localStorage` persistence, and automatic sync to `AdlanAkmal21/NoteFlow-Data`.
+Bilingual (**English & Bahasa Melayu**) smart personal notes Progressive Web App for Adlan & Azfa—part of the unified **A2** app suite alongside **A2Finance**.
 
 ## Features
-- **Personal Adlan Blue & Dark Mode Styling**: Matches *Adlan & Azfa’s Funds* with `Inter` typography, frosted 3-row sticky header, kawaii sky-blue notepad mascot, rounded `20px` cards, staggered card-rise animations, and bottom-sheet modals.
+- **Unified A2 Design**: Matches **A2Finance** with `Inter` typography, frosted 3-row sticky header, **Adlan (Blue)** & **Azfa (Pink)** accent themes, one-tap **Dark Mode**, rounded `20px` cards, and bottom-sheet drawers.
 - **10 Purpose-Built Categories**: `All`, `Unorganised`, `Work`, `Home`, `To Watch`, `Look Up`, `Ideas`, `Links`, `Food`, and `Vehicle`.
-- **Instant `localStorage` + Private GitHub Sync**: Saves every note immediately in `localStorage` (`noteflow_local_snapshot_v1`) and auto-syncs `data.json` with `AdlanAkmal21/NoteFlow-Data` using just your Fine-Grained Access Token.
 - **Hybrid Smart Organization**:
-  - **On-Device Bilingual Rules**: Instantly classifies notes based on English & Malay keywords, URLs, and patterns—completely offline.
-  - **Optional AI Organise**: Connect a Gemini API key in Settings to tidy messy brain-dumps, extract checklists, and auto-sort `Unorganised` notes on demand.
-- **Rich Text, Interactive Checklists, Photos & Threaded Follow-Ups**: Format notes, tap checkboxes directly from the feed, attach compressed photos, and append timestamped updates under any card.
+  - **On-Device Bilingual Rules**: Instantly classifies notes using English & Malay keywords, URLs, and patterns—100% offline.
+  - **Optional AI Organise**: Connect a Gemini API key in Settings to tidy messy notes, extract checklists, and auto-sort `Unorganised` notes.
+- **Rich Text, Interactive Checklists, Photo Attachments & Threaded Follow-Ups**: Tap checkboxes directly in the feed, attach compressed photos, and append timestamped follow-ups.
+- **Offline-First + Private GitHub Sync**: Stores notes locally in IndexedDB and syncs `data.json` to a private GitHub repository via Personal Access Token.
 
 ## Deploy to GitHub Pages
-1. Upload all 6 files from `NoteFlow-PWA-v2.zip` (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) to the root of `AdlanAkmal21/noteflow`.
-2. Open your live GitHub Pages URL, tap the **Settings (⚙️)** icon, paste your GitHub Fine-Grained Access Token, and tap **Save & Sync Now**.
+1. Rename your `adlanakmal21/noteflow` repository to `adlanakmal21/a2note` (or create `adlanakmal21/a2note`).
+2. Upload all files from `A2Note-PWA.zip` (`index.html`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `README.md`) to the root of the repository.
+3. Open `https://adlanakmal21.github.io/a2note/` on your phone, remove the old **NoteFlow** home-screen shortcut, and tap **Add to Home Screen** / **Install App**.
