@@ -2443,11 +2443,11 @@
               </div>
               ${v.title ? `<h3 class="note-title">${esc(v.title)}</h3>` : ''}
               ${v.body ? `<div class="note-body">${esc(v.body)}</div>` : ''}
-              <div class="cred-box">
+              ${(v.user || v.pass || v.url) ? `<div class="cred-box">
                 ${v.user ? `<div class="cred-row"><span class="cred-key">User</span><span class="cred-val">${esc(v.user)}</span><div class="cred-actions"><button class="cred-btn" data-copy="${esc(v.user)}">Copy</button></div></div>` : ''}
                 ${v.pass ? `<div class="cred-row"><span class="cred-key">Password</span><span class="cred-val" data-pw-val="${v.id}" data-real="${esc(v.pass)}">••••••••••</span><div class="cred-actions"><button class="cred-btn" data-reveal="${v.id}">Show</button><button class="cred-btn" data-copy="${esc(v.pass)}">Copy</button></div></div>` : ''}
                 ${v.url ? `<div class="cred-row"><span class="cred-key">URL</span><span class="cred-val">${esc(v.url)}</span><div class="cred-actions"><button class="cred-btn" data-copy="${esc(v.url)}">Copy</button></div></div>` : ''}
-              </div>
+              </div>` : ''}
               <div class="card-footer-actions">
                 <button class="card-link-btn" data-edit-vault="${v.id}">Edit</button>
                 <button class="card-link-btn danger" data-del-vault="${v.id}" style="margin-left:auto;">Delete</button>
