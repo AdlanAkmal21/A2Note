@@ -1314,7 +1314,7 @@
         <button type="button" id="smart-detect-apply">Apply</button>
       </div>
       <div class="field">
-        <label>Title</label>
+        <label>Title (optional)</label>
         <input class="input" id="ed-title" placeholder="e.g., Renew Car Roadtax" />
       </div>
       <div class="field">
@@ -1887,12 +1887,13 @@
     let selectedCatIcon = 'briefcase';
 
     // ---------- PERSISTENCE ----------
-    async function saveAll() {
+    async function saveAll(skipSync = false) {
       await idbSet('notes', state.notes);
       await idbSet('categories', state.categories);
       await idbSet('vaultMeta', state.vaultMeta);
       await idbSet('vaultItems', state.vaultItems);
       await idbSet('settings', state.settings);
+      if (!skipSync) scheduleAutoPush();
     }
 
     async function loadAll() {
@@ -2011,66 +2012,107 @@
       dot.className = 'sync-dot' + (st === 'local' ? '' : ' ' + st);
     }
 
-    async function githubPush() {
+    let autoSyncTimer = null;
+    function scheduleAutoPush() {
+      const { ghRepo, ghToken } = state.settings;
+      if (!ghRepo || !ghToken || !navigator.onLine) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        githubPush(true);
+      }, 3000);
+    }
+
+    async function githubPush(silent = false) {
       const { ghRepo, ghPath, ghToken } = state.settings;
-      if (!ghRepo || !ghToken) return showToast('Enter GitHub repo & token first');
+      if (!ghRepo || !ghToken) {
+        if (!silent) showToast('Enter GitHub repo & token first');
+        return;
+      }
       setSyncStatus('syncing');
       try {
         const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
+        const headers = {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
         let sha = null;
-        const head = await fetch(apiUrl, { headers: { Authorization: `Bearer ${ghToken}` } });
+        const head = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
         if (head.ok) {
           const j = await head.json();
           sha = j.sha;
         }
+        const nowIso = new Date().toISOString();
         const payload = JSON.stringify({
           app: 'A2Note',
-          updatedAt: new Date().toISOString(),
+          updatedAt: nowIso,
           notes: state.notes,
           categories: state.categories,
           vaultMeta: state.vaultMeta,
           vaultItems: state.vaultItems
         }, null, 2);
         const body = {
-          message: 'A2Note sync',
+          message: `A2Note sync ${nowIso}`,
           content: btoa(unescape(encodeURIComponent(payload)))
         };
         if (sha) body.sha = sha;
         const res = await fetch(apiUrl, {
           method: 'PUT',
-          headers: { Authorization: `Bearer ${ghToken}`, 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(body)
         });
-        if (!res.ok) throw new Error('Push failed');
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
+        }
+        await idbSet('lastSyncAt', nowIso);
         setSyncStatus('synced');
-        showToast('Pushed to GitHub');
-      } catch {
+        if (!silent) showToast('Pushed to GitHub');
+      } catch (e) {
         setSyncStatus('error');
-        showToast('GitHub push failed');
+        if (!silent) showToast(`Push failed: ${e.message}`);
       }
     }
 
-    async function githubPull() {
+    async function githubPull(silent = false) {
       const { ghRepo, ghPath, ghToken } = state.settings;
-      if (!ghRepo || !ghToken) return showToast('Enter GitHub repo & token first');
+      if (!ghRepo || !ghToken) {
+        if (!silent) showToast('Enter GitHub repo & token first');
+        return;
+      }
       setSyncStatus('syncing');
       try {
         const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
-        const res = await fetch(apiUrl, { headers: { Authorization: `Bearer ${ghToken}` } });
-        if (!res.ok) throw new Error('Pull failed');
+        const res = await fetch(`${apiUrl}?t=${Date.now()}`, {
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
+        }
         const j = await res.json();
         const decoded = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+        const localSync = await idbGet('lastSyncAt');
+        if (silent && localSync && decoded.updatedAt && decoded.updatedAt <= localSync) {
+          setSyncStatus('synced');
+          return;
+        }
         if (Array.isArray(decoded.notes)) state.notes = decoded.notes;
         if (Array.isArray(decoded.categories) && decoded.categories.length) state.categories = decoded.categories;
         if (decoded.vaultMeta) state.vaultMeta = decoded.vaultMeta;
         if (Array.isArray(decoded.vaultItems)) state.vaultItems = decoded.vaultItems;
-        await saveAll();
+        await saveAll(true);
+        if (decoded.updatedAt) await idbSet('lastSyncAt', decoded.updatedAt);
         setSyncStatus('synced');
         render();
-        showToast('Pulled latest data');
-      } catch {
+        if (!silent) showToast('Pulled latest data');
+      } catch (e) {
         setSyncStatus('error');
-        showToast('GitHub pull failed');
+        if (!silent) showToast(`Pull failed: ${e.message}`);
       }
     }
 
@@ -2103,7 +2145,7 @@
             <span class="radar-badge">${esc(fmtDueLabel(top.diff))}</span>
             <span class="radar-cat-label">${esc(getCatName(top.note.category))}</span>
           </div>
-          <h2 class="radar-title">${esc(top.note.title)}</h2>
+          ${top.note.title ? `<h2 class="radar-title">${esc(top.note.title)}</h2>` : ''}
           <p class="radar-sub">${esc(top.note.body || 'Due item on your Desk Radar')}</p>
           <div class="radar-progress-track">
             <div class="radar-progress-fill" style="width:${pct}%"></div>
@@ -2129,7 +2171,7 @@
                 return `
                   <div class="radar-queue-row">
                     <span class="rq-dot ${cls}"></span>
-                    <span class="rq-title" data-edit="${r.note.id}">${esc(r.note.title)}</span>
+                    <span class="rq-title" data-edit="${r.note.id}">${esc(r.note.title || r.note.body || 'Due item')}</span>
                     <span class="rq-due ${cls}">${esc(fmtDueLabel(r.diff))}</span>
                     <button class="rq-done-btn" data-radar-done="${r.note.id}" title="Mark Done">&#10003;</button>
                   </div>
@@ -2308,7 +2350,7 @@
               <button class="note-menu-btn" data-edit="${n.id}" title="Edit">&#8943;</button>
             </div>
           </div>
-          <h3 class="note-title">${esc(n.title)}</h3>
+          ${n.title ? `<h3 class="note-title">${esc(n.title)}</h3>` : ''}
           ${n.body ? `<div class="note-body">${linkify(n.body)}</div>` : ''}
           ${tasksHtml}
           ${imgsHtml}
@@ -2518,14 +2560,14 @@
       }
       const cat = classifyNoteOffline({ title: text, body: '' });
       let due = null;
-      if (/today/.test(text)) due = isoToday(0);
-      else if (/tomorrow/.test(text)) due = isoToday(1);
-      else if (/next week/.test(text)) due = isoToday(7);
+      if (/ today /.test(text)) due = isoToday(0);
+      else if (/ tomorrow /.test(text)) due = isoToday(1);
+      else if (/ next week /.test(text)) due = isoToday(7);
       let rep = null;
-      if (/daily/.test(text)) rep = 'daily';
-      else if (/weekly/.test(text)) rep = 'weekly';
-      else if (/monthly/.test(text)) rep = 'monthly';
-      else if (/yearly/.test(text)) rep = 'yearly';
+      if (/ daily /.test(text)) rep = 'daily';
+      else if (/ weekly /.test(text)) rep = 'weekly';
+      else if (/ monthly /.test(text)) rep = 'monthly';
+      else if (/ yearly /.test(text)) rep = 'yearly';
 
       const parts = [];
       if (cat !== 'unorganised') parts.push(getCatName(cat));
@@ -2592,7 +2634,6 @@
         document.getElementById('camera-video').srcObject = cameraStream;
         document.getElementById('camera-modal').classList.remove('hidden');
       } catch {
-        // Fallback to native file/camera input if permission denied or sandboxed
         document.getElementById('input-camera').click();
       }
     }
@@ -2861,8 +2902,8 @@
         await saveAll();
       };
     });
-    document.getElementById('btn-gh-push').onclick = githubPush;
-    document.getElementById('btn-gh-pull').onclick = githubPull;
+    document.getElementById('btn-gh-push').onclick = () => githubPush(false);
+    document.getElementById('btn-gh-pull').onclick = () => githubPull(false);
     document.getElementById('btn-open-cats').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); openCatsModal(); };
     document.getElementById('btn-open-guide').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); renderGuide(); document.getElementById('guide-modal').classList.remove('hidden'); };
 
@@ -2972,7 +3013,7 @@
       if (editingNoteId) {
         const n = state.notes.find((x) => x.id === editingNoteId);
         if (n) {
-          n.title = title || 'Untitled Note';
+          n.title = title;
           n.body = body;
           n.category = category;
           n.dueAt = document.getElementById('ed-due').value || null;
@@ -2986,7 +3027,7 @@
       } else {
         state.notes.unshift({
           id: uid('n'),
-          title: title || 'Untitled Note',
+          title: title,
           body,
           category,
           dueAt: document.getElementById('ed-due').value || null,
@@ -3053,6 +3094,14 @@
     (async () => {
       await loadAll();
       render();
+      if (state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
+        githubPull(true);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
+          githubPull(true);
+        }
+      });
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
