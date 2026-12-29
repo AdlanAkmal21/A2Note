@@ -1968,8 +1968,7 @@
         try {
           setSyncStatus('syncing');
           const catIds = state.categories.map((c) => c.id).join(', ');
-          const prompt = `Categorize each note ID into one of [${catIds}]. Return ONLY JSON object mapping id->category.
-` +
+          const prompt = `Categorize each note ID into one of [${catIds}]. Return ONLY JSON object mapping id->category.\n` +
             JSON.stringify(unsorted.map((n) => ({ id: n.id, title: n.title, body: n.body })));
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
             method: 'POST',
@@ -2060,8 +2059,7 @@
         const res = await fetch(apiUrl, { headers: { Authorization: `Bearer ${ghToken}` } });
         if (!res.ok) throw new Error('Pull failed');
         const j = await res.json();
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/
-/g, '')))));
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
         if (Array.isArray(decoded.notes)) state.notes = decoded.notes;
         if (Array.isArray(decoded.categories) && decoded.categories.length) state.categories = decoded.categories;
         if (decoded.vaultMeta) state.vaultMeta = decoded.vaultMeta;
