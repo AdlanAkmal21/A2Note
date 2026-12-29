@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>A2Note</title>
   <meta name="description" content="Adlan's personal Bento x Luminous notes, checklists, visual Desk Radar, and encrypted Vault PWA." />
-  <meta name="theme-color" content="#EEF2FF" />
+  <meta name="theme-color" content="#F3F6FF" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -56,6 +56,10 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      background-color: var(--bg-base);
+      min-height: 100%;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -68,6 +72,7 @@
         var(--bg-base);
       background-attachment: fixed;
       min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
     }
     button, input, textarea, select { font-family: inherit; }
