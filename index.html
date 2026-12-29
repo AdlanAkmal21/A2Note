@@ -2441,7 +2441,7 @@
                 <div class="note-chips"><span class="chip vault">Encrypted</span></div>
                 <button class="note-menu-btn" data-edit-vault="${v.id}">&#8943;</button>
               </div>
-              <h3 class="note-title">${esc(v.title)}</h3>
+              ${v.title ? `<h3 class="note-title">${esc(v.title)}</h3>` : ''}
               ${v.body ? `<div class="note-body">${esc(v.body)}</div>` : ''}
               <div class="cred-box">
                 ${v.user ? `<div class="cred-row"><span class="cred-key">User</span><span class="cred-val">${esc(v.user)}</span><div class="cred-actions"><button class="cred-btn" data-copy="${esc(v.user)}">Copy</button></div></div>` : ''}
@@ -2991,7 +2991,7 @@
         if (!vaultUnlocked || !vaultKey) return showToast('Unlock Vault first');
         const obj = {
           id: editingNoteId || uid('v'),
-          title: title || 'Untitled Credential',
+          title: title,
           body,
           user: document.getElementById('ed-cred-user').value.trim(),
           pass: document.getElementById('ed-cred-pass').value.trim(),
