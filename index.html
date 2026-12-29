@@ -68,7 +68,6 @@
       background:
         radial-gradient(1100px 620px at 8% -6%, var(--aurora-1), transparent 60%),
         radial-gradient(900px 560px at 96% 4%, var(--aurora-2), transparent 58%),
-        radial-gradient(760px 620px at 50% 96%, var(--aurora-3), transparent 65%),
         var(--bg-base);
       background-attachment: fixed;
       min-height: 100vh;
@@ -1301,6 +1300,9 @@
     <!-- Main Feed / Vault Area -->
     <main id="feed-container"></main>
   </div>
+
+  <!-- Bottom Safe-Area Blend Strip -->
+  <div aria-hidden="true" style="position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom, 0px) + 28px);background:linear-gradient(to top, #F3F6FF 45%, rgba(243,246,255,0));pointer-events:none;z-index:30;"></div>
 
   <!-- Floating Action Button -->
   <button class="fab" id="fab-new" aria-label="New Note">
