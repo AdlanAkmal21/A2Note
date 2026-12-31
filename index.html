@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A2Note</title>
+  <meta name="description" content="Adlan's personal Bento x Luminous notes, checklists, visual Desk Radar, and encrypted Vault PWA." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="A2Note" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232563EB'/%3E%3Crect x='14' y='16' width='36' height='36' rx='10' fill='%23FFFFFF'/%3E%3Crect x='22' y='11' width='4' height='9' rx='2' fill='%231E293B'/%3E%3Crect x='30' y='11' width='4' height='9' rx='2' fill='%231E293B'/%3E%3Crect x='38' y='11' width='4' height='9' rx='2' fill='%231E293B'/%3E%3Ccircle cx='25' cy='31' r='2.5' fill='%230F172A'/%3E%3Ccircle cx='39' cy='31' r='2.5' fill='%230F172A'/%3E%3Cpath d='M26 38 Q32 43 38 38' stroke='%230F172A' stroke-width='2.6' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #FFFFFF;
+      --aurora-1: transparent;
+      --aurora-2: transparent;
+      --aurora-3: transparent;
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.96);
+      --glass-border: rgba(15, 23, 42, 0.08);
+      --line: rgba(15, 23, 42, 0.08);
+      --line-soft: rgba(15, 23, 42, 0.05);
+      --ink: #0F172A;
+      --ink-2: #334155;
+      --muted: #64748B;
+      --muted-2: #94A3B8;
+      --cobalt: #2563EB;
+      --cobalt-deep: #1D4ED8;
+      --indigo: #4338CA;
+      --indigo-soft: #EEF2FF;
+      /* Desk Radar 1C (Espresso Crimson) -> 1B (Smoked Bronze) */
+      --radar-1c-a: #3B0B14;
+      --radar-1c-b: #6E1423;
+      --radar-1c-bar: #FB7185;
+      --radar-1b-a: #3B230B;
+      --radar-1b-b: #78350F;
+      --radar-1b-bar: #FBBF24;
+      /* Sync status */
+      --sync-synced: #10B981;
+      --sync-syncing: #F59E0B;
+      --sync-error: #EF4444;
+      --sync-local: #94A3B8;
+      --shadow-card: 0 4px 14px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-soft: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-fab: 0 14px 28px -6px rgba(37, 99, 235, 0.45);
+      --r-xl: 18px;
+      --r-lg: 15px;
+      --r-md: 12px;
+      --r-sm: 10px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      background: #FFFFFF;
+      min-height: 100%;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+    }
+    body {
+      background: #FFFFFF !important;
+      background-image: none !important;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 12px calc(84px + env(safe-area-inset-bottom, 0px));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 10px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mascot-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #FFFFFF, #EEF2FF);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .brand-title span { color: var(--cobalt); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: transform 0.15s ease;
+    }
+    .profile-pill:active { transform: scale(0.96); }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sync-local);
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+    .sync-dot.synced { background: var(--sync-synced); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); }
+    .sync-dot.syncing { background: var(--sync-syncing); animation: pulseDot 1s infinite; }
+    .sync-dot.error { background: var(--sync-error); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .icon-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .icon-circle-btn:active { transform: scale(0.94); }
+    .icon-circle-btn.active { background: var(--ink); color: #FFFFFF; }
+
+    /* Search Drawer */
+    .search-wrap {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 40px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input:focus { border-color: rgba(37, 99, 235, 0.4); }
+    .search-icon-l {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+    .search-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--muted); padding: 4px;
+    }
+
+    /* Desk Radar (1C Espresso Crimson -> 1B Smoked Bronze) */
+    .radar-zone { margin-bottom: 10px; }
+    .radar-hero {
+      border-radius: var(--r-xl);
+      padding: 14px 14px 12px;
+      color: #FFFFFF;
+      box-shadow: 0 18px 34px -14px rgba(59, 11, 20, 0.48);
+      position: relative;
+      overflow: hidden;
+    }
+    .radar-hero.tier-1c {
+      background: linear-gradient(135deg, var(--radar-1c-a) 0%, var(--radar-1c-b) 100%);
+    }
+    .radar-hero.tier-1b {
+      background: linear-gradient(135deg, var(--radar-1b-a) 0%, var(--radar-1b-b) 100%);
+      box-shadow: 0 16px 30px -14px rgba(59, 35, 11, 0.45);
+    }
+    .radar-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .radar-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .radar-cat-label {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .radar-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+      line-height: 1.25;
+    }
+    .radar-sub {
+      font-size: 13px;
+      opacity: 0.82;
+      margin: 0 0 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radar-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .radar-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--radar-1c-bar);
+      transition: width 0.35s ease;
+    }
+    .radar-hero.tier-1b .radar-progress-fill { background: var(--radar-1b-bar); }
+    .radar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .radar-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .radar-btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    /* Grouped Frosted Queue Sheet */
+    .radar-queue-sheet {
+      margin-top: 8px;
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .radar-queue-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .radar-queue-list {
+      border-top: 1px solid var(--line-soft);
+    }
+    .radar-queue-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .radar-queue-row:last-child { border-bottom: none; }
+    .rq-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .rq-dot.overdue { background: #BE123C; }
+    .rq-dot.today { background: #B45309; }
+    .rq-dot.soon { background: #64748B; }
+    .rq-title {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .rq-due {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .rq-due.overdue { color: #BE123C; }
+    .rq-due.today { color: #B45309; }
+    .rq-done-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Bento Overview Row */
+    .bento-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bento-hero-card {
+      border-radius: var(--r-xl);
+      padding: 13px 14px;
+      background: linear-gradient(145deg, #2563EB 0%, #4338CA 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(37, 99, 235, 0.42);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 98px;
+      border: none;
+      text-align: left;
+    }
+    .bento-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.86;
+    }
+    .bento-big {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin: 4px 0 6px;
+    }
+    .bento-foot {
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+    .bento-donut-card {
+      border-radius: var(--r-xl);
+      padding: 12px 11px;
+      background: #FFFFFF;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 98px;
+      position: relative;
+      cursor: pointer;
+    }
+    .mode-dots {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 4px;
+    }
+    .mode-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #CBD5E1;
+    }
+    .mode-dot.active { background: var(--cobalt); width: 12px; border-radius: 999px; }
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .donut-svg { width: 48px; height: 48px; flex-shrink: 0; }
+    .donut-meta-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .donut-meta-main {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin: 1px 0 2px;
+      white-space: nowrap;
+    }
+    .donut-action {
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--cobalt);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    /* Option C: Mini Icon Tiles */
+    .tile-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 1px 8px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tile-strip::-webkit-scrollbar { display: none; }
+    .mini-tile {
+      flex: 0 0 auto;
+      min-width: 64px;
+      padding: 8px 8px 7px;
+      border-radius: 13px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-2);
+      position: relative;
+      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .mini-tile:active { transform: scale(0.95); }
+    .mini-tile.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.35);
+    }
+    .mini-tile.dashed {
+      border: 1.5px dashed #CBD5E1;
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: none;
+      color: var(--muted);
+    }
+    .mini-tile-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: var(--indigo-soft);
+      color: var(--cobalt);
+      display: grid;
+      place-items: center;
+    }
+    .mini-tile.active .mini-tile-icon {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+    }
+    .mini-tile.dashed .mini-tile-icon {
+      background: transparent;
+      color: var(--muted);
+    }
+    .mini-tile-label {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mini-tile-count {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #EEF2FF;
+      color: var(--cobalt);
+      display: grid;
+      place-items: center;
+    }
+    .mini-tile.active .mini-tile-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+    .mini-tile-count.alert { background: #FEE2E2; color: #BE123C; }
+
+    /* Feed Header */
+    .feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 10px;
+    }
+    .feed-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .feed-action {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cobalt);
+      padding: 0;
+    }
+
+    /* Vault Locked Banner */
+    .vault-lock-card {
+      border-radius: var(--r-xl);
+      padding: 28px 20px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .vault-lock-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #1E293B, #0F172A);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+    .vault-lock-card h3 { margin: 0 0 6px; font-size: 17px; }
+    .vault-lock-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .vault-pass-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+    .vault-pass-input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #CBD5E1;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .vault-pass-input:focus { border-color: var(--cobalt); }
+    .vault-unlocked-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .vault-unlocked-bar button {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Note Cards */
+    .note-list { display: flex; flex-direction: column; gap: 9px; }
+    .note-card {
+      border-radius: var(--r-xl);
+      padding: 12px 13px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-card);
+    }
+    .note-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .note-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #F1F5F9;
+      color: var(--ink-2);
+    }
+    .chip.cat { background: var(--indigo-soft); color: var(--cobalt-deep); }
+    .chip.pin { background: #E0E7FF; color: var(--indigo); }
+    .chip.due-overdue { background: #FEE2E2; color: #9F1239; }
+    .chip.due-today { background: #FEF3C7; color: #92400E; }
+    .chip.due-soon { background: #F1F5F9; color: var(--ink-2); }
+    .chip.vault { background: #0F172A; color: #FFFFFF; }
+    .note-time-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--muted-2);
+      white-space: nowrap;
+    }
+    .note-menu-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 4px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .note-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+    .note-body {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      margin: 0 0 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .note-body a { color: var(--cobalt); font-weight: 600; text-decoration: none; }
+
+    /* Checklists */
+    .check-list { display: flex; flex-direction: column; gap: 7px; margin: 8px 0; }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .check-circle {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1.8px solid #CBD5E1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: #FFFFFF;
+      color: transparent;
+      transition: all 0.14s ease;
+    }
+    .check-row.done .check-circle {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .check-row.done .check-text {
+      color: var(--muted-2);
+      text-decoration: line-through;
+    }
+
+    /* Vault Credential Rows */
+    .cred-box {
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .cred-key { font-weight: 700; color: var(--muted); min-width: 72px; }
+    .cred-val {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cred-actions { display: flex; gap: 4px; }
+    .cred-btn {
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    /* Photo Chips */
+    .img-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .img-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* Threads */
+    .thread-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #F1F5F9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .thread-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .thread-del {
+      border: none; background: transparent; color: var(--muted-2); font-size: 14px; padding: 0 3px;
+    }
+    .thread-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .thread-add-input {
+      flex: 1;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .thread-add-btn {
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-soft);
+    }
+    .card-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card-link-btn:hover { color: var(--cobalt); }
+    .card-link-btn.danger:hover { color: #BE123C; }
+
+    /* Empty state */
+    .empty-card {
+      border-radius: var(--r-xl);
+      padding: 32px 18px;
+      text-align: center;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: max(18px, calc(50% - 222px));
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, #2563EB, #4338CA);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-fab);
+      display: grid;
+      place-items: center;
+      z-index: 40;
+      transition: transform 0.16s ease;
+    }
+    .fab:active { transform: scale(0.92); }
+
+    /* Modals & Sheets */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .backdrop.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 26px 26px 0 0;
+      padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.2);
+    }
+    .backdrop.center .sheet {
+      border-radius: 24px;
+      max-height: 88vh;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #F1F5F9;
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--cobalt); }
+    .textarea { min-height: 86px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+    .row-2 > * { min-width: 0; }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(145deg, #2563EB, #4338CA);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 14px;
+    }
+    .btn-secondary {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .btn-danger {
+      border: 1px solid #FECDD3;
+      background: #FFF1F2;
+      color: #BE123C;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .full-w { width: 100%; }
+
+    /* Media Buttons Row */
+    .media-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .media-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .media-btn:active { background: #E2E8F0; }
+    .editor-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .editor-thumb {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .editor-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .editor-thumb button {
+      position: absolute; top: 3px; right: 3px;
+      width: 20px; height: 20px; border-radius: 50%;
+      border: none; background: rgba(15,23,42,0.75); color: #FFFFFF;
+      font-size: 12px; display: grid; place-items: center;
+    }
+
+    /* Live Camera Modal */
+    .camera-stage {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #0F172A;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .camera-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .shutter-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 4px solid #CBD5E1;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+    .shutter-btn::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--cobalt);
+    }
+
+    /* Editor Checklist */
+    .ed-check-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .ed-check-row input { flex: 1; }
+    .smart-detect-bar {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--indigo-soft);
+      color: var(--cobalt-deep);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .smart-detect-bar button {
+      border: none;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Icon Picker Grid */
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+    .icon-pick {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #F8FAFC;
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+    }
+    .icon-pick.selected {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+
+    /* Settings & Guide */
+    .settings-group {
+      padding: 13px;
+      border-radius: 16px;
+      background: #F8FAFC;
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .settings-group h4 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-bottom: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .guide-item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: #F8FAFC;
+    }
+    .guide-q {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+    }
+    .guide-a {
+      padding: 0 14px 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Lightbox */
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 14px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast button {
+      border: none;
+      background: transparent;
+      color: #60A5FA;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 0;
+    }
+    .cat-mgr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      margin-bottom: 6px;
+    }
+    .cat-mgr-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .cat-mgr-right { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="mascot-badge" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="14" width="44" height="40" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5"/>
+            <rect x="19" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+            <rect x="29.5" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+            <rect x="40" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+            <circle cx="24" cy="32" r="2.8" fill="#0F172A"/>
+            <circle cx="40" cy="32" r="2.8" fill="#0F172A"/>
+            <path d="M26 40 Q32 45 38 40" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-title">A2<span>Note</span></div>
+      </div>
+      <div class="header-actions">
+        <button class="profile-pill" id="btn-settings" title="Settings & Sync">
+          <span class="sync-dot" id="header-sync-dot"></span>
+          <span>Hi, Adlan!</span>
+        </button>
+        <button class="icon-circle-btn" id="btn-search-toggle" title="Search Notes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap hidden" id="search-wrap">
+      <svg class="search-icon-l" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="search-input" id="search-input" type="search" placeholder="Search notes, tasks, categories..." />
+      <button class="search-clear" id="search-clear" title="Clear">&times;</button>
+    </div>
+
+    <!-- Desk Radar Spotlight + Queue -->
+    <section class="radar-zone hidden" id="radar-zone"></section>
+
+    <!-- Bento Overview Row -->
+    <section class="bento-row">
+      <button class="bento-hero-card" id="bento-all-card">
+        <div class="bento-label">All Notes</div>
+        <div class="bento-big" id="bento-total">0</div>
+        <div class="bento-foot" id="bento-foot">0 Pinned &bull; 0 On Radar</div>
+      </button>
+      <div class="bento-donut-card" id="bento-donut-card" title="Tap to switch Sorted / Today">
+        <div class="mode-dots">
+          <span class="mode-dot active" id="mdot-0"></span>
+          <span class="mode-dot" id="mdot-1"></span>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="16" fill="none" stroke="#E2E8F0" stroke-width="5"></circle>
+            <circle id="donut-arc" cx="21" cy="21" r="16" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="0" transform="rotate(-90 21 21)"></circle>
+            <text id="donut-pct" x="21" y="24.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">100%</text>
+          </svg>
+          <div>
+            <div class="donut-meta-label" id="donut-label">SORTED</div>
+            <div class="donut-meta-main" id="donut-main">All clear</div>
+            <button class="donut-action" id="donut-action-btn" type="button">Auto-Sort &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Option C: Mini Icon Tiles -->
+    <nav class="tile-strip" id="tile-strip" aria-label="Categories"></nav>
+
+    <!-- Feed Header -->
+    <div class="feed-header">
+      <div class="feed-title" id="feed-title">Recent Notes</div>
+      <button class="feed-action" id="feed-action-btn">Reset Filter</button>
+    </div>
+
+    <!-- Main Feed / Vault Area -->
+    <main id="feed-container"></main>
+  </div>
+
+  
+
+  <!-- Floating Action Button -->
+  <button class="fab" id="fab-new" aria-label="New Note">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- Note Editor Modal -->
+  <div class="backdrop hidden" id="editor-modal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="editor-heading">New Note</h3>
+        <button class="close-btn" data-close="editor-modal">&times;</button>
+      </div>
+      <div id="smart-detect-bar" class="smart-detect-bar hidden">
+        <span id="smart-detect-text"></span>
+        <button type="button" id="smart-detect-apply">Apply</button>
+      </div>
+      <div class="field">
+        <label>Title (optional)</label>
+        <input class="input" id="ed-title" placeholder="e.g., Renew Car Roadtax" />
+      </div>
+      <div class="field">
+        <label>Notes</label>
+        <textarea class="textarea" id="ed-body" placeholder="Write details, links, or paste text..."></textarea>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Category</label>
+          <select class="select" id="ed-category"></select>
+        </div>
+        <div class="field">
+          <label>Due Date (Desk Radar)</label>
+          <input class="input" id="ed-due" type="date" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Heads-Up Window</label>
+          <select class="select" id="ed-lead">
+            <option value="0">Same day</option>
+            <option value="1">1 day before</option>
+            <option value="3" selected>3 days before</option>
+            <option value="7">1 week before</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Repeat</label>
+          <select class="select" id="ed-repeat">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+      </div>
+      <!-- Vault Credentials Section -->
+      <div class="field hidden" id="ed-vault-fields">
+        <label>Encrypted Vault Credentials</label>
+        <div class="row-2" style="margin-bottom:8px;">
+          <input class="input" id="ed-cred-user" placeholder="Username / Email" />
+          <input class="input" id="ed-cred-pass" type="text" placeholder="Password / PIN" />
+        </div>
+        <input class="input" id="ed-cred-url" placeholder="Website or Router URL (optional)" />
+      </div>
+      <!-- Checklist -->
+      <div class="field" id="ed-tasks-field">
+        <label>Checklist Items</label>
+        <div id="ed-checklist-wrap"></div>
+        <button class="btn-secondary" type="button" id="ed-add-check" style="padding:7px 12px;font-size:12px;">+ Add item</button>
+      </div>
+      <!-- Media Attachments -->
+      <div class="field" id="ed-media-field">
+        <label>Photos</label>
+        <div class="media-btn-row">
+          <button type="button" class="media-btn" id="btn-take-photo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Take Photo
+          </button>
+          <button type="button" class="media-btn" id="btn-upload-photo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Photo
+          </button>
+        </div>
+        <input type="file" accept="image/*" capture="environment" id="input-camera" class="hidden" />
+        <input type="file" accept="image/*" multiple id="input-upload" class="hidden" />
+        <div class="editor-thumbs" id="ed-thumbs"></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-2);text-transform:none;letter-spacing:0;">
+          <input type="checkbox" id="ed-pin" /> Pin to top
+        </label>
+        <button class="btn-danger hidden" type="button" id="ed-delete-btn" style="padding:7px 12px;font-size:12px;">Delete</button>
+      </div>
+      <button class="btn-primary full-w" id="ed-save-btn">Save Note</button>
+    </div>
+  </div>
+
+  <!-- Live Camera Capture Modal -->
+  <div class="backdrop center hidden" id="camera-modal">
+    <div class="sheet" style="max-width:420px;">
+      <div class="sheet-head">
+        <h3 class="sheet-title">Camera</h3>
+        <button class="close-btn" id="btn-camera-close">&times;</button>
+      </div>
+      <div class="camera-stage">
+        <video id="camera-video" autoplay playsinline muted></video>
+      </div>
+      <div class="camera-controls">
+        <button class="btn-secondary" type="button" id="btn-camera-flip">Flip</button>
+        <button class="shutter-btn" type="button" id="btn-camera-snap" aria-label="Capture photo"></button>
+        <button class="btn-secondary" type="button" id="btn-camera-fallback">Files</button>
+      </div>
+      <canvas id="camera-canvas" class="hidden"></canvas>
+    </div>
+  </div>
+
+  <!-- Settings & Sync Modal -->
+  <div class="backdrop hidden" id="settings-modal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">Settings &amp; Sync</h3>
+        <button class="close-btn" data-close="settings-modal">&times;</button>
+      </div>
+
+      <div class="settings-group">
+        <h4>Sync Status</h4>
+        <div class="legend-row">
+          <span class="legend-item"><span class="sync-dot synced"></span> Synced</span>
+          <span class="legend-item"><span class="sync-dot syncing"></span> Syncing</span>
+          <span class="legend-item"><span class="sync-dot error"></span> Error</span>
+          <span class="legend-item"><span class="sync-dot"></span> Local</span>
+        </div>
+        <div class="field">
+          <label>GitHub Repo (owner/repo)</label>
+          <input class="input" id="gh-repo" placeholder="e.g., AdlanAkmal21/a2note-vault" />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>File Path</label>
+            <input class="input" id="gh-path" placeholder="data.json" value="data.json" />
+          </div>
+          <div class="field">
+            <label>GitHub Token</label>
+            <input class="input" id="gh-token" type="password" placeholder="ghp_..." />
+          </div>
+        </div>
+        <div class="row-2">
+          <button class="btn-secondary" type="button" id="btn-gh-pull">Pull from GitHub</button>
+          <button class="btn-primary" type="button" id="btn-gh-push" style="padding:10px 14px;font-size:13px;">Push to GitHub</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4>Optional AI Organise (Gemini)</h4>
+        <div class="field" style="margin-bottom:0;">
+          <label>Gemini API Key (leave blank for offline sort)</label>
+          <input class="input" id="gemini-key" type="password" placeholder="AIza..." />
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4>Categories &amp; Quick Guide</h4>
+        <div class="row-2">
+          <button class="btn-secondary" type="button" id="btn-open-cats" style="font-size:12.5px;padding:10px 8px;white-space:nowrap;">Categories</button>
+          <button class="btn-secondary" type="button" id="btn-open-guide" style="font-size:12.5px;padding:10px 8px;white-space:nowrap;">Quick Guide</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h4>Backup &amp; Data</h4>
+        <div class="row-2" style="margin-bottom:8px;">
+          <button class="btn-secondary" type="button" id="btn-export-json">Export JSON</button>
+          <button class="btn-secondary" type="button" id="btn-import-json">Import JSON</button>
+        </div>
+        <input type="file" accept="application/json" id="input-import-json" class="hidden" />
+        <button class="btn-danger full-w" type="button" id="btn-reset-demo">Reset to Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Categories Manager Modal -->
+  <div class="backdrop hidden" id="cats-modal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">Manage Categories</h3>
+        <button class="close-btn" data-close="cats-modal">&times;</button>
+      </div>
+      <div id="cats-list-wrap" style="margin-bottom:14px;"></div>
+      <div class="settings-group" style="margin-bottom:0;">
+        <h4 id="cat-form-heading">Add New Category</h4>
+        <input type="hidden" id="cat-edit-id" />
+        <div class="field">
+          <label>Name</label>
+          <input class="input" id="cat-name" placeholder="e.g., Fitness" />
+        </div>
+        <div class="field">
+          <label>Auto-Sort Keywords (comma-separated)</label>
+          <input class="input" id="cat-keywords" placeholder="gym, run, workout, protein" />
+        </div>
+        <div class="field">
+          <label>Icon</label>
+          <div class="icon-grid" id="cat-icon-grid"></div>
+        </div>
+        <div class="row-2">
+          <button class="btn-secondary" type="button" id="cat-cancel-edit">Clear</button>
+          <button class="btn-primary" type="button" id="cat-save-btn" style="padding:10px 14px;font-size:13px;">Save Category</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Guide Modal -->
+  <div class="backdrop hidden" id="guide-modal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 class="sheet-title">A2Note Quick Guide</h3>
+        <button class="close-btn" data-close="guide-modal">&times;</button>
+      </div>
+      <div id="guide-accordion"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="backdrop center hidden" id="lightbox-modal">
+    <div class="sheet" style="background:transparent;box-shadow:none;padding:8px;">
+      <div style="text-align:right;margin-bottom:8px;">
+        <button class="close-btn" data-close="lightbox-modal" style="margin-left:auto;background:#FFFFFF;">&times;</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" alt="Attachment preview" />
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast">
+    <span id="toast-msg"></span>
+    <button id="toast-action" class="hidden"></button>
+  </div>
+
+  <script>
+    // ---------- ICONS ----------
+    const ICONS = {
+      grid: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+      calendar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+      lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      inbox: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+      briefcase: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+      home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+      car: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+      bulb: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+      utensils: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>',
+      play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>',
+      search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+      link: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+      plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      star: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+      cart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>',
+      dumbbell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>',
+      wallet: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+      plane: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+      music: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>'
+    };
+    const ICON_KEYS = ['briefcase','home','car','bulb','utensils','play','search','link','heart','star','book','cart','dumbbell','wallet','plane','music'];
+
+    // ---------- DATE HELPERS ----------
+    function isoToday(offsetDays = 0) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function daysDiff(isoDate) {
+      if (!isoDate) return null;
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      const target = new Date(isoDate + 'T00:00:00');
+      return Math.round((target - now) / 86400000);
+    }
+    function nextRepeatDate(isoDate, repeat) {
+      const d = isoDate ? new Date(isoDate + 'T00:00:00') : new Date();
+      if (repeat === 'daily') d.setDate(d.getDate() + 1);
+      else if (repeat === 'weekly') d.setDate(d.getDate() + 7);
+      else if (repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+      else if (repeat === 'yearly') d.setFullYear(d.getFullYear() + 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function fmtRelTime(ts) {
+      const mins = Math.max(1, Math.round((Date.now() - ts) / 60000));
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.round(hrs / 24)}d ago`;
+    }
+    function esc(s = '') {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function linkify(s = '') {
+      return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    }
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // ---------- INDEXEDDB ----------
+    const DB_NAME = 'A2NoteDB';
+    const DB_VER = 1;
+    let db = null;
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function idbGet(key) {
+      if (!db) {
+        try { return JSON.parse(localStorage.getItem('a2n_' + key) || 'null'); } catch { return null; }
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function idbSet(key, val) {
+      if (!db) {
+        try { localStorage.setItem('a2n_' + key, JSON.stringify(val)); } catch {}
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    // ---------- CRYPTO (AES-GCM 256-bit + PBKDF2) ----------
+    let vaultKey = null;
+    let vaultUnlocked = false;
+    let vaultLockTimer = null;
+
+    function bufToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr.buffer;
+    }
+    async function deriveKey(pass, saltB64) {
+      const enc = new TextEncoder();
+      const mat = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+      const salt = saltB64 ? b64ToBuf(saltB64) : crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        mat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+      return { key, saltB64: bufToB64(salt) };
+    }
+    async function encryptVaultObj(obj, key) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = new TextEncoder().encode(JSON.stringify(obj));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+      return { iv: bufToB64(iv), ct: bufToB64(ct) };
+    }
+    async function decryptVaultObj(payload, key) {
+      const pt = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBuf(payload.iv) },
+        key,
+        b64ToBuf(payload.ct)
+      );
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+    function bumpVaultTimer() {
+      clearTimeout(vaultLockTimer);
+      if (vaultUnlocked) {
+        vaultLockTimer = setTimeout(() => {
+          lockVault();
+          showToast('Vault auto-locked for privacy');
+        }, 5 * 60 * 1000);
+      }
+    }
+    function lockVault() {
+      vaultKey = null;
+      vaultUnlocked = false;
+      clearTimeout(vaultLockTimer);
+      render();
+    }
+
+    // ---------- DEFAULT DATA ----------
+    const DEFAULT_CATEGORIES = [
+      { id: 'work', name: 'Work', icon: 'briefcase', keywords: ['laravel','deploy','meeting','sprint','deck','report','controller','ajax','client','uat'] },
+      { id: 'home', name: 'Home', icon: 'home', keywords: ['cat','cino','litter','kibble','grocer','kitchen','rent','electric','wifi','clean','detergent'] },
+      { id: 'vehicle', name: 'Vehicle', icon: 'car', keywords: ['car','roadtax','insurance','service','tyre','oil','brake','workshop','mileage','petrol'] },
+      { id: 'ideas', name: 'Ideas', icon: 'bulb', keywords: ['idea','a2finance','a2note','pwa','design','bento','feature','app','prototype'] },
+      { id: 'food', name: 'Food', icon: 'utensils', keywords: ['dinner','lunch','coffee','cafe','recipe','nasi','eat','restaurant','burger'] },
+      { id: 'towatch', name: 'To Watch', icon: 'play', keywords: ['movie','series','episode','watch','netflix','youtube','anime'] },
+      { id: 'lookup', name: 'Look Up', icon: 'search', keywords: ['research','compare','check','spec','price','review','how to'] },
+      { id: 'links', name: 'Links', icon: 'link', keywords: ['http://','https://','github','docs','url'] }
+    ];
+
+    function buildSeedNotes() {
+      const now = Date.now();
+      return [
+        {
+          id: 'n1', title: 'A2Finance & A2Note 2027',
+          body: 'Keep both PWAs lightweight, single-file, and synced cleanly via private GitHub data.json.',
+          category: 'ideas', pinned: true, createdAt: now - 5 * 60000, updatedAt: now - 5 * 60000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [
+            { id: 't1', text: 'Sync data.json to private repo', done: true },
+            { id: 't2', text: 'Verify live camera capture on Galaxy A34', done: false },
+            { id: 't3', text: 'Add app icons to GitHub Pages root', done: false }
+          ],
+          images: [], threads: [{ id: 'th1', text: 'Tip: Offline rule-based Auto-Sort is ready.', createdAt: now - 3 * 60000 }]
+        },
+        {
+          id: 'n2', title: 'Renew Car Roadtax & Insurance',
+          body: 'Compare comprehensive insurance quotes before renewing online.',
+          category: 'vehicle', pinned: true, createdAt: now - 45 * 60000, updatedAt: now - 45 * 60000,
+          dueAt: isoToday(-2), leadDays: 7, repeat: 'yearly', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n3', title: 'Restock Cat Litter & Kibble for Cino',
+          body: 'Pick up 2 bags of unscented litter and weigh-control kibble.',
+          category: 'home', pinned: false, createdAt: now - 2 * 3600000, updatedAt: now - 2 * 3600000,
+          dueAt: isoToday(0), leadDays: 1, repeat: 'monthly', done: false,
+          tasks: [
+            { id: 't4', text: 'Cat litter (2 bags)', done: true },
+            { id: 't5', text: 'Coffee & kitchen staples', done: false }
+          ],
+          images: [], threads: []
+        },
+        {
+          id: 'n4', title: 'Submit Q1 Project Status Deck',
+          body: 'Include Laravel SubjectController endpoint test results and UAT summary.',
+          category: 'work', pinned: false, createdAt: now - 3 * 3600000, updatedAt: now - 3 * 3600000,
+          dueAt: isoToday(1), leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n5', title: 'Book 40,000 km Car Service',
+          body: 'Check engine oil, cabin filter, and brake pad thickness.',
+          category: 'vehicle', pinned: false, createdAt: now - 5 * 3600000, updatedAt: now - 5 * 3600000,
+          dueAt: isoToday(4), leadDays: 7, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n6', title: 'Rotate front tyres & check alignment',
+          body: 'Last alignment was done 8 months ago before the JB trip.',
+          category: 'unorganised', pinned: false, createdAt: now - 6 * 3600000, updatedAt: now - 6 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n7', title: 'Useful Web Crypto API Docs',
+          body: 'https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto',
+          category: 'unorganised', pinned: false, createdAt: now - 7 * 3600000, updatedAt: now - 7 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n8', title: 'Sprint Retro Talking Points',
+          body: 'Highlight faster AJAX pagination and cleaner validation error banners.',
+          category: 'work', pinned: true, createdAt: now - 9 * 3600000, updatedAt: now - 9 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n9', title: 'Monthly Home Checklist',
+          body: 'Quick weekend upkeep routine.',
+          category: 'home', pinned: false, createdAt: now - 12 * 3600000, updatedAt: now - 12 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [{ id: 't6', text: 'Clean Cino cage & fan', done: true }, { id: 't7', text: 'Wipe kitchen hood', done: false }],
+          images: [], threads: []
+        },
+        {
+          id: 'n10', title: 'Database Backup Script Check',
+          body: 'Confirm nightly cron stores compressed SQL dumps offsite.',
+          category: 'work', pinned: false, createdAt: now - 20 * 3600000, updatedAt: now - 20 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n11', title: 'Weekend Cafe Spot',
+          body: 'Try the iced oat latte and sourdough toast near Putrajaya.',
+          category: 'food', pinned: false, createdAt: now - 24 * 3600000, updatedAt: now - 24 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n12', title: 'Ocarina Practice: Littleroot Town',
+          body: 'Focus on smooth transitions for bars 9–16 with light breath.',
+          category: 'ideas', pinned: false, createdAt: now - 26 * 3600000, updatedAt: now - 26 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n13', title: 'EA FC 26 Manager Mode Notes',
+          body: 'Shortlist a young left-footed CB with high stamina for January window.',
+          category: 'towatch', pinned: false, createdAt: now - 30 * 3600000, updatedAt: now - 30 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n14', title: 'Compare Non-Sticky Hair Gels',
+          body: 'Look for humidity-resistant strong hold with matte finish.',
+          category: 'lookup', pinned: false, createdAt: now - 36 * 3600000, updatedAt: now - 36 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n15', title: 'UAT Role Assignment Feedback',
+          body: 'Double check permission matrix for module admins.',
+          category: 'work', pinned: false, createdAt: now - 40 * 3600000, updatedAt: now - 40 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n16', title: 'Grocery Staples',
+          body: 'Eggs, rolled oats, dish soap, garbage bags.',
+          category: 'home', pinned: false, createdAt: now - 48 * 3600000, updatedAt: now - 48 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n17', title: 'Living Room Fan Cleaning',
+          body: 'Use damp microfiber cloth and vinegar spray.',
+          category: 'home', pinned: false, createdAt: now - 52 * 3600000, updatedAt: now - 52 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        },
+        {
+          id: 'n18', title: 'Quarterly API Key Audit',
+          body: 'Verify GitHub PAT expiry and revoke unused tokens.',
+          category: 'work', pinned: false, createdAt: now - 60 * 3600000, updatedAt: now - 60 * 3600000,
+          dueAt: null, leadDays: 3, repeat: 'none', done: false,
+          tasks: [], images: [], threads: []
+        }
+      ];
+    }
+
+    const DEFAULT_VAULT_PLAIN = [
+      { id: 'v1', title: 'GitHub Account', body: 'Primary repo access for A2Finance & A2Note', user: 'AdlanAkmal21', pass: 'Use-Passkey-Or-2FA', url: 'https://github.com', createdAt: Date.now() - 86400000 },
+      { id: 'v2', title: 'Home WiFi & Router', body: 'Admin portal on 192.168.1.1', user: 'admin', pass: 'Cino2025!Net', url: 'http://192.168.1.1', createdAt: Date.now() - 172800000 }
+    ];
+
+    // ---------- STATE ----------
+    let state = {
+      notes: [],
+      categories: [],
+      vaultMeta: null, // { salt, check }
+      vaultItems: [], // encrypted items: { id, payload: { iv, ct }, createdAt }
+      settings: { ghRepo: '', ghPath: 'data.json', ghToken: '', geminiKey: '' },
+      activeFilter: 'all', // 'all' | 'today' | 'vault' | 'unorganised' | categoryId
+      searchQuery: '',
+      donutMode: 0, // 0 = Sorted, 1 = Today
+      radarExpanded: false,
+      syncStatus: 'local' // 'local' | 'syncing' | 'synced' | 'error'
+    };
+
+    let editingNoteId = null;
+    let edTasks = [];
+    let edImages = [];
+    let detectedApply = null;
+    let toastTimer = null;
+    let undoSnapshot = null;
+    let cameraStream = null;
+    let cameraFacing = 'environment';
+    let selectedCatIcon = 'briefcase';
+
+    // ---------- PERSISTENCE ----------
+    async function saveAll(skipSync = false) {
+      await idbSet('notes', state.notes);
+      await idbSet('categories', state.categories);
+      await idbSet('vaultMeta', state.vaultMeta);
+      await idbSet('vaultItems', state.vaultItems);
+      await idbSet('settings', state.settings);
+      if (!skipSync) scheduleAutoPush();
+    }
+
+    async function loadAll() {
+      await openDB();
+      const notes = await idbGet('notes');
+      const categories = await idbGet('categories');
+      const vaultMeta = await idbGet('vaultMeta');
+      const vaultItems = await idbGet('vaultItems');
+      const settings = await idbGet('settings');
+
+      state.categories = Array.isArray(categories) && categories.length ? categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.notes = Array.isArray(notes) ? notes : buildSeedNotes();
+      state.vaultMeta = vaultMeta || null;
+      state.vaultItems = Array.isArray(vaultItems) ? vaultItems : [];
+      state.settings = settings ? Object.assign({ ghRepo: '', ghPath: 'data.json', ghToken: '', geminiKey: '' }, settings) : state.settings;
+      if (state.settings.ghRepo && state.settings.ghToken) state.syncStatus = 'synced';
+    }
+
+    // ---------- DESK RADAR HELPERS ----------
+    function getRadarItems() {
+      return state.notes
+        .filter((n) => n.dueAt && !n.done)
+        .map((n) => {
+          const diff = daysDiff(n.dueAt);
+          const lead = Number.isFinite(n.leadDays) ? n.leadDays : 3;
+          let tier = 1;
+          if (diff < 0) tier = 4; // 1C Overdue
+          else if (diff <= 1) tier = 3; // 1B Today/Tomorrow
+          else if (diff <= lead) tier = 2; // Heads-up
+          return { note: n, diff, lead, tier };
+        })
+        .filter((item) => item.tier >= 2)
+        .sort((a, b) => a.diff - b.diff);
+    }
+
+    function fmtDueLabel(diff) {
+      if (diff < 0) return `Overdue · ${Math.abs(diff)}d`;
+      if (diff === 0) return 'Today';
+      if (diff === 1) return 'Tomorrow';
+      return `In ${diff}d`;
+    }
+
+    function progressPct(diff, lead) {
+      if (diff <= 0) return 100;
+      const denom = Math.max(1, lead);
+      return Math.min(95, Math.max(15, Math.round(((denom - diff) / denom) * 100)));
+    }
+
+    function getCatName(id) {
+      if (id === 'unorganised') return 'Unorganised';
+      if (id === 'vault') return 'Vault';
+      const c = state.categories.find((x) => x.id === id);
+      return c ? c.name : id;
+    }
+
+    // ---------- AUTO-SORT ----------
+    function classifyNoteOffline(note) {
+      const text = `${note.title || ''} ${note.body || ''}`.toLowerCase();
+      for (const cat of state.categories) {
+        if ((cat.keywords || []).some((kw) => kw && text.includes(kw.toLowerCase()))) {
+          return cat.id;
+        }
+      }
+      return 'unorganised';
+    }
+
+    async function runAutoSort() {
+      const unsorted = state.notes.filter((n) => n.category === 'unorganised');
+      if (!unsorted.length) return showToast('All notes are already sorted');
+      let moved = 0;
+
+      if (state.settings.geminiKey) {
+        try {
+          setSyncStatus('syncing');
+          const catIds = state.categories.map((c) => c.id).join(', ');
+          const prompt = `Categorize each note ID into one of [${catIds}]. Return ONLY JSON object mapping id->category.\n` +
+            JSON.stringify(unsorted.map((n) => ({ id: n.id, title: n.title, body: n.body })));
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.settings.geminiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) {
+            const map = JSON.parse(match[0]);
+            unsorted.forEach((n) => {
+              if (map[n.id] && state.categories.some((c) => c.id === map[n.id])) {
+                n.category = map[n.id];
+                moved++;
+              }
+            });
+          }
+          setSyncStatus(state.settings.ghRepo ? 'synced' : 'local');
+        } catch {
+          setSyncStatus('error');
+        }
+      }
+
+      if (moved === 0) {
+        unsorted.forEach((n) => {
+          const cat = classifyNoteOffline(n);
+          if (cat !== 'unorganised') { n.category = cat; moved++; }
+        });
+      }
+      await saveAll();
+      render();
+      showToast(moved ? `Auto-sorted ${moved} note${moved > 1 ? 's' : ''}` : 'No clear match found');
+    }
+
+    // ---------- SYNC STATUS & GITHUB ----------
+    function setSyncStatus(st) {
+      state.syncStatus = st;
+      const dot = document.getElementById('header-sync-dot');
+      dot.className = 'sync-dot' + (st === 'local' ? '' : ' ' + st);
+    }
+
+    let autoSyncTimer = null;
+    function scheduleAutoPush() {
+      const { ghRepo, ghToken } = state.settings;
+      if (!ghRepo || !ghToken || !navigator.onLine) return;
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        githubPush(true);
+      }, 3000);
+    }
+
+    async function githubPush(silent = false) {
+      const { ghRepo, ghPath, ghToken } = state.settings;
+      if (!ghRepo || !ghToken) {
+        if (!silent) showToast('Enter GitHub repo & token first');
+        return;
+      }
+      setSyncStatus('syncing');
+      try {
+        const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
+        const headers = {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        let sha = null;
+        const head = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (head.ok) {
+          const j = await head.json();
+          sha = j.sha;
+        }
+        const nowIso = new Date().toISOString();
+        const payload = JSON.stringify({
+          app: 'A2Note',
+          updatedAt: nowIso,
+          notes: state.notes,
+          categories: state.categories,
+          vaultMeta: state.vaultMeta,
+          vaultItems: state.vaultItems
+        }, null, 2);
+        const body = {
+          message: `A2Note sync ${nowIso}`,
+          content: btoa(unescape(encodeURIComponent(payload)))
+        };
+        if (sha) body.sha = sha;
+        const res = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
+        }
+        await idbSet('lastSyncAt', nowIso);
+        setSyncStatus('synced');
+        if (!silent) showToast('Pushed to GitHub');
+      } catch (e) {
+        setSyncStatus('error');
+        if (!silent) showToast(`Push failed: ${e.message}`);
+      }
+    }
+
+    async function githubPull(silent = false) {
+      const { ghRepo, ghPath, ghToken } = state.settings;
+      if (!ghRepo || !ghToken) {
+        if (!silent) showToast('Enter GitHub repo & token first');
+        return;
+      }
+      setSyncStatus('syncing');
+      try {
+        const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
+        const res = await fetch(`${apiUrl}?t=${Date.now()}`, {
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
+        }
+        const j = await res.json();
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+        const localSync = await idbGet('lastSyncAt');
+        if (silent && localSync && decoded.updatedAt && decoded.updatedAt <= localSync) {
+          setSyncStatus('synced');
+          return;
+        }
+        if (Array.isArray(decoded.notes)) state.notes = decoded.notes;
+        if (Array.isArray(decoded.categories) && decoded.categories.length) state.categories = decoded.categories;
+        if (decoded.vaultMeta) state.vaultMeta = decoded.vaultMeta;
+        if (Array.isArray(decoded.vaultItems)) state.vaultItems = decoded.vaultItems;
+        await saveAll(true);
+        if (decoded.updatedAt) await idbSet('lastSyncAt', decoded.updatedAt);
+        setSyncStatus('synced');
+        render();
+        if (!silent) showToast('Pulled latest data');
+      } catch (e) {
+        setSyncStatus('error');
+        if (!silent) showToast(`Pull failed: ${e.message}`);
+      }
+    }
+
+    // ---------- RENDERING ----------
+    function render() {
+      setSyncStatus(state.syncStatus);
+      renderRadar();
+      renderBento();
+      renderTileStrip();
+      renderFeed();
+    }
+
+    function renderRadar() {
+      const zone = document.getElementById('radar-zone');
+      const items = getRadarItems();
+      if (!items.length || state.activeFilter === 'vault') {
+        zone.classList.add('hidden');
+        zone.innerHTML = '';
+        return;
+      }
+      zone.classList.remove('hidden');
+      const top = items[0];
+      const rest = items.slice(1);
+      const is1C = top.tier === 4;
+      const pct = progressPct(top.diff, top.lead);
+
+      let html = `
+        <div class="radar-hero ${is1C ? 'tier-1c' : 'tier-1b'}">
+          <div class="radar-top-row">
+            <span class="radar-badge">${esc(fmtDueLabel(top.diff))}</span>
+            <span class="radar-cat-label">${esc(getCatName(top.note.category))}</span>
+          </div>
+          ${top.note.title ? `<h2 class="radar-title">${esc(top.note.title)}</h2>` : ''}
+          <p class="radar-sub">${esc(top.note.body || 'Due item on your Desk Radar')}</p>
+          <div class="radar-progress-track">
+            <div class="radar-progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="radar-actions">
+            <button class="radar-btn-primary" data-radar-done="${top.note.id}">&#10003; Done</button>
+            <button class="radar-btn-ghost" data-radar-snooze="${top.note.id}">+1d</button>
+            <button class="radar-btn-ghost" data-edit="${top.note.id}">Open</button>
+          </div>
+        </div>
+      `;
+
+      if (rest.length) {
+        html += `
+          <div class="radar-queue-sheet">
+            <button class="radar-queue-toggle" id="btn-radar-queue-toggle">
+              <span>+ ${rest.length} more on radar</span>
+              <span>${state.radarExpanded ? 'Hide' : 'Show'}</span>
+            </button>
+            <div class="radar-queue-list ${state.radarExpanded ? '' : 'hidden'}">
+              ${rest.map((r) => {
+                const cls = r.diff < 0 ? 'overdue' : r.diff <= 1 ? 'today' : 'soon';
+                return `
+                  <div class="radar-queue-row">
+                    <span class="rq-dot ${cls}"></span>
+                    <span class="rq-title" data-edit="${r.note.id}">${esc(r.note.title || r.note.body || 'Due item')}</span>
+                    <span class="rq-due ${cls}">${esc(fmtDueLabel(r.diff))}</span>
+                    <button class="rq-done-btn" data-radar-done="${r.note.id}" title="Mark Done">&#10003;</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      zone.innerHTML = html;
+
+      const qt = document.getElementById('btn-radar-queue-toggle');
+      if (qt) qt.onclick = () => { state.radarExpanded = !state.radarExpanded; renderRadar(); };
+    }
+
+    function renderBento() {
+      const total = state.notes.length;
+      const pinned = state.notes.filter((n) => n.pinned).length;
+      const onRadar = getRadarItems().length;
+      document.getElementById('bento-total').textContent = total;
+      document.getElementById('bento-foot').textContent = `${pinned} Pinned · ${onRadar} On Radar`;
+
+      const arc = document.getElementById('donut-arc');
+      const pctEl = document.getElementById('donut-pct');
+      const lbl = document.getElementById('donut-label');
+      const main = document.getElementById('donut-main');
+      const act = document.getElementById('donut-action-btn');
+      document.getElementById('mdot-0').classList.toggle('active', state.donutMode === 0);
+      document.getElementById('mdot-1').classList.toggle('active', state.donutMode === 1);
+
+      const C = 100.53;
+      if (state.donutMode === 0) {
+        const unsorted = state.notes.filter((n) => n.category === 'unorganised').length;
+        const pct = total ? Math.round(((total - unsorted) / total) * 100) : 100;
+        arc.setAttribute('stroke-dashoffset', String(C - (C * pct) / 100));
+        pctEl.textContent = `${pct}%`;
+        lbl.textContent = 'SORTED';
+        main.textContent = unsorted ? `${unsorted} Left` : 'All sorted';
+        act.textContent = unsorted ? 'Auto-Sort →' : 'View Today →';
+      } else {
+        const todayItems = state.notes.filter((n) => n.dueAt && daysDiff(n.dueAt) <= 0);
+        const doneCount = todayItems.filter((n) => n.done).length;
+        const pct = todayItems.length ? Math.round((doneCount / todayItems.length) * 100) : 100;
+        arc.setAttribute('stroke-dashoffset', String(C - (C * pct) / 100));
+        pctEl.textContent = `${pct}%`;
+        lbl.textContent = 'TODAY';
+        main.textContent = todayItems.length ? `${doneCount}/${todayItems.length} Done` : 'Clear';
+        act.textContent = 'Open Radar →';
+      }
+    }
+
+    function renderTileStrip() {
+      const strip = document.getElementById('tile-strip');
+      const unsortedCount = state.notes.filter((n) => n.category === 'unorganised').length;
+      const radarCount = getRadarItems().length;
+      const vaultCount = state.vaultItems.length || (!state.vaultMeta ? DEFAULT_VAULT_PLAIN.length : 0);
+
+      const tiles = [
+        { id: 'all', label: 'All', icon: ICONS.grid, count: state.notes.length },
+        { id: 'today', label: 'Today', icon: ICONS.calendar, count: radarCount, alert: radarCount > 0 },
+        { id: 'vault', label: 'Vault', icon: ICONS.lock, count: vaultCount },
+        { id: 'unorganised', label: 'Unsorted', icon: ICONS.inbox, count: unsortedCount }
+      ];
+      state.categories.forEach((c) => {
+        const cnt = state.notes.filter((n) => n.category === c.id).length;
+        tiles.push({ id: c.id, label: c.name, icon: ICONS[c.icon] || ICONS.star, count: cnt });
+      });
+
+      strip.innerHTML = tiles.map((t) => `
+        <button class="mini-tile ${state.activeFilter === t.id ? 'active' : ''}" data-filter="${t.id}">
+          ${t.count ? `<span class="mini-tile-count ${t.alert && state.activeFilter !== t.id ? 'alert' : ''}">${t.count}</span>` : ''}
+          <span class="mini-tile-icon">${t.icon}</span>
+          <span class="mini-tile-label">${esc(t.label)}</span>
+        </button>
+      `).join('') + `
+        <button class="mini-tile dashed" id="tile-new-cat">
+          <span class="mini-tile-icon">${ICONS.plus}</span>
+          <span class="mini-tile-label">New</span>
+        </button>
+      `;
+
+      strip.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.onclick = () => { state.activeFilter = btn.dataset.filter; render(); };
+      });
+      document.getElementById('tile-new-cat').onclick = () => openCatsModal();
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const titleEl = document.getElementById('feed-title');
+      const actEl = document.getElementById('feed-action-btn');
+
+      if (state.activeFilter === 'vault') {
+        titleEl.textContent = 'Confidential Vault (AES-256)';
+        actEl.textContent = 'Back to Notes';
+        actEl.onclick = () => { state.activeFilter = 'all'; render(); };
+        renderVaultView(container);
+        return;
+      }
+
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.notes.filter((n) => {
+        if (state.activeFilter === 'today') {
+          if (!n.dueAt || n.done || daysDiff(n.dueAt) > (n.leadDays ?? 3)) return false;
+        } else if (state.activeFilter !== 'all') {
+          if (n.category !== state.activeFilter) return false;
+        }
+        if (q) {
+          const hay = `${n.title} ${n.body} ${(n.tasks || []).map((t) => t.text).join(' ')} ${getCatName(n.category)}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.createdAt - a.createdAt);
+      const label = state.activeFilter === 'all' ? 'Recent Notes' : state.activeFilter === 'today' ? 'On Desk Radar' : getCatName(state.activeFilter);
+      titleEl.textContent = `${label} (${list.length})`;
+      actEl.textContent = state.activeFilter === 'all' && !q ? 'New Note' : 'View All';
+      actEl.onclick = () => {
+        if (state.activeFilter === 'all' && !q) openEditor(null);
+        else { state.activeFilter = 'all'; state.searchQuery = ''; document.getElementById('search-input').value = ''; render(); }
+      };
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-card">No notes found here yet.<br/><button class="btn-secondary" style="margin-top:12px;" onclick="openEditor(null)">+ Add a Note</button></div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="note-list">${list.map(renderNoteCard).join('')}</div>`;
+    }
+
+    function renderNoteCard(n) {
+      const diff = n.dueAt ? daysDiff(n.dueAt) : null;
+      const dueBadge = n.dueAt && !n.done
+        ? `<span class="chip ${diff < 0 ? 'due-overdue' : diff <= 1 ? 'due-today' : 'due-soon'}">${esc(fmtDueLabel(diff))}${n.repeat && n.repeat !== 'none' ? ' · ↻' : ''}</span>`
+        : (n.done ? `<span class="chip">Done</span>` : '');
+
+      const tasksHtml = (n.tasks || []).length ? `
+        <div class="check-list">
+          ${n.tasks.map((t) => `
+            <div class="check-row ${t.done ? 'done' : ''}" data-toggle-task="${n.id}|${t.id}">
+              <span class="check-circle">&#10003;</span>
+              <span class="check-text">${esc(t.text)}</span>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const imgsHtml = (n.images || []).length ? `
+        <div class="img-chips">
+          ${n.images.map((im, idx) => `<button class="img-chip" data-open-img="${n.id}|${idx}">IMG ${idx + 1}</button>`).join('')}
+        </div>
+      ` : '';
+
+      const threadsHtml = (n.threads || []).length ? `
+        <div class="thread-box">
+          ${n.threads.map((th) => `
+            <div class="thread-item">
+              <span>${esc(th.text)}</span>
+              <button class="thread-del" data-del-thread="${n.id}|${th.id}" title="Remove">&times;</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <article class="note-card">
+          <div class="note-meta-top">
+            <div class="note-chips">
+              <span class="chip cat">${esc(getCatName(n.category))}</span>
+              ${n.pinned ? `<span class="chip pin">Pinned</span>` : ''}
+              ${dueBadge}
+            </div>
+            <div class="note-time-wrap">
+              <span>${fmtRelTime(n.createdAt)}</span>
+              <button class="note-menu-btn" data-edit="${n.id}" title="Edit">&#8943;</button>
+            </div>
+          </div>
+          ${n.title ? `<h3 class="note-title">${esc(n.title)}</h3>` : ''}
+          ${n.body ? `<div class="note-body">${linkify(n.body)}</div>` : ''}
+          ${tasksHtml}
+          ${imgsHtml}
+          ${threadsHtml}
+          <div class="card-footer-actions">
+            <button class="card-link-btn" data-pin="${n.id}">${n.pinned ? 'Unpin' : 'Pin'}</button>
+            <button class="card-link-btn" data-reply-toggle="${n.id}">Reply</button>
+            <button class="card-link-btn" data-edit="${n.id}">Edit</button>
+            <button class="card-link-btn danger" data-delete="${n.id}" style="margin-left:auto;">Delete</button>
+          </div>
+          <div class="thread-add-row hidden" id="reply-row-${n.id}">
+            <input class="thread-add-input" id="reply-input-${n.id}" placeholder="Add follow-up note..." />
+            <button class="thread-add-btn" data-reply-send="${n.id}">Add</button>
+          </div>
+        </article>
+      `;
+    }
+
+    async function renderVaultView(container) {
+      if (!vaultUnlocked) {
+        const isSetup = !state.vaultMeta;
+        container.innerHTML = `
+          <div class="vault-lock-card">
+            <div class="vault-lock-icon">${ICONS.lock}</div>
+            <h3>${isSetup ? 'Set Master Passcode' : 'Vault is Locked'}</h3>
+            <p>${isSetup
+              ? 'Create a passcode (min 4 characters) to encrypt your usernames, passwords, and private notes locally with AES-GCM 256-bit.'
+              : 'Enter your Master Passcode to decrypt and view your confidential items.'}</p>
+            <div class="vault-pass-row">
+              <input class="vault-pass-input" id="vault-pass-input" type="password" placeholder="${isSetup ? 'New passcode...' : 'Passcode...'}" />
+              <button class="btn-primary" id="vault-unlock-btn" style="padding:10px 16px;">${isSetup ? 'Create' : 'Unlock'}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('vault-unlock-btn').onclick = async () => {
+          const pw = document.getElementById('vault-pass-input').value.trim();
+          if (pw.length < 4) return showToast('Passcode must be at least 4 characters');
+          try {
+            if (isSetup) {
+              const { key, saltB64 } = await deriveKey(pw, null);
+              const check = await encryptVaultObj({ ok: true }, key);
+              state.vaultMeta = { salt: saltB64, check };
+              state.vaultItems = [];
+              for (const item of DEFAULT_VAULT_PLAIN) {
+                const payload = await encryptVaultObj(item, key);
+                state.vaultItems.push({ id: item.id, payload, createdAt: item.createdAt });
+              }
+              vaultKey = key;
+              vaultUnlocked = true;
+              await saveAll();
+              bumpVaultTimer();
+              render();
+              showToast('Vault created & encrypted');
+            } else {
+              const { key } = await deriveKey(pw, state.vaultMeta.salt);
+              await decryptVaultObj(state.vaultMeta.check, key);
+              vaultKey = key;
+              vaultUnlocked = true;
+              bumpVaultTimer();
+              render();
+              showToast('Vault unlocked');
+            }
+          } catch {
+            showToast('Wrong passcode');
+          }
+        };
+        return;
+      }
+
+      // Decrypt items
+      const decrypted = [];
+      for (const rec of state.vaultItems) {
+        try {
+          const obj = await decryptVaultObj(rec.payload, vaultKey);
+          decrypted.push(obj);
+        } catch {}
+      }
+
+      container.innerHTML = `
+        <div class="vault-unlocked-bar">
+          <span>Vault Unlocked &bull; Auto-locks in 5m</span>
+          <button id="btn-vault-lock">Lock Now</button>
+        </div>
+        <div class="note-list">
+          ${decrypted.map((v) => `
+            <article class="note-card">
+              <div class="note-meta-top">
+                <div class="note-chips"><span class="chip vault">Encrypted</span></div>
+                <button class="note-menu-btn" data-edit-vault="${v.id}">&#8943;</button>
+              </div>
+              ${v.title ? `<h3 class="note-title">${esc(v.title)}</h3>` : ''}
+              ${v.body ? `<div class="note-body">${esc(v.body)}</div>` : ''}
+              ${(v.user || v.pass || v.url) ? `<div class="cred-box">
+                ${v.user ? `<div class="cred-row"><span class="cred-key">User</span><span class="cred-val">${esc(v.user)}</span><div class="cred-actions"><button class="cred-btn" data-copy="${esc(v.user)}">Copy</button></div></div>` : ''}
+                ${v.pass ? `<div class="cred-row"><span class="cred-key">Password</span><span class="cred-val" data-pw-val="${v.id}" data-real="${esc(v.pass)}">••••••••••</span><div class="cred-actions"><button class="cred-btn" data-reveal="${v.id}">Show</button><button class="cred-btn" data-copy="${esc(v.pass)}">Copy</button></div></div>` : ''}
+                ${v.url ? `<div class="cred-row"><span class="cred-key">URL</span><span class="cred-val">${esc(v.url)}</span><div class="cred-actions"><button class="cred-btn" data-copy="${esc(v.url)}">Copy</button></div></div>` : ''}
+              </div>` : ''}
+              <div class="card-footer-actions">
+                <button class="card-link-btn" data-edit-vault="${v.id}">Edit</button>
+                <button class="card-link-btn danger" data-del-vault="${v.id}" style="margin-left:auto;">Delete</button>
+              </div>
+            </article>
+          `).join('') || '<div class="empty-card">No vault entries yet. Tap + to add one.</div>'}
+        </div>
+      `;
+
+      document.getElementById('btn-vault-lock').onclick = lockVault;
+    }
+
+    // ---------- EDITOR ----------
+    function openEditor(noteId = null, modeVault = false) {
+      editingNoteId = noteId;
+      detectedApply = null;
+      document.getElementById('smart-detect-bar').classList.add('hidden');
+      const isVault = modeVault || (state.activeFilter === 'vault' && !noteId);
+
+      const sel = document.getElementById('ed-category');
+      sel.innerHTML = `<option value="unorganised">Unorganised</option>` +
+        state.categories.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('') +
+        (vaultUnlocked ? `<option value="vault">Vault (Encrypted)</option>` : '');
+
+      document.getElementById('ed-vault-fields').classList.toggle('hidden', !isVault);
+      document.getElementById('ed-tasks-field').classList.toggle('hidden', isVault);
+      document.getElementById('ed-media-field').classList.toggle('hidden', isVault);
+
+      const delBtn = document.getElementById('ed-delete-btn');
+      if (!noteId) {
+        document.getElementById('editor-heading').textContent = isVault ? 'New Vault Entry' : 'New Note';
+        document.getElementById('ed-title').value = '';
+        document.getElementById('ed-body').value = '';
+        sel.value = isVault ? 'vault' : (['all','today','vault'].includes(state.activeFilter) ? 'unorganised' : state.activeFilter);
+        document.getElementById('ed-due').value = state.activeFilter === 'today' ? isoToday(0) : '';
+        document.getElementById('ed-lead').value = '3';
+        document.getElementById('ed-repeat').value = 'none';
+        document.getElementById('ed-pin').checked = false;
+        document.getElementById('ed-cred-user').value = '';
+        document.getElementById('ed-cred-pass').value = '';
+        document.getElementById('ed-cred-url').value = '';
+        edTasks = [];
+        edImages = [];
+        delBtn.classList.add('hidden');
+      } else if (isVault) {
+        const rec = state.vaultItems.find((x) => x.id === noteId);
+        if (!rec || !vaultKey) return;
+        decryptVaultObj(rec.payload, vaultKey).then((v) => {
+          document.getElementById('editor-heading').textContent = 'Edit Vault Entry';
+          document.getElementById('ed-title').value = v.title || '';
+          document.getElementById('ed-body').value = v.body || '';
+          sel.value = 'vault';
+          document.getElementById('ed-cred-user').value = v.user || '';
+          document.getElementById('ed-cred-pass').value = v.pass || '';
+          document.getElementById('ed-cred-url').value = v.url || '';
+          delBtn.classList.remove('hidden');
+        });
+      } else {
+        const n = state.notes.find((x) => x.id === noteId);
+        if (!n) return;
+        document.getElementById('editor-heading').textContent = 'Edit Note';
+        document.getElementById('ed-title').value = n.title || '';
+        document.getElementById('ed-body').value = n.body || '';
+        sel.value = n.category || 'unorganised';
+        document.getElementById('ed-due').value = n.dueAt || '';
+        document.getElementById('ed-lead').value = String(n.leadDays ?? 3);
+        document.getElementById('ed-repeat').value = n.repeat || 'none';
+        document.getElementById('ed-pin').checked = !!n.pinned;
+        edTasks = JSON.parse(JSON.stringify(n.tasks || []));
+        edImages = [...(n.images || [])];
+        delBtn.classList.remove('hidden');
+      }
+      renderEditorChecklist();
+      renderEditorThumbs();
+      document.getElementById('editor-modal').classList.remove('hidden');
+    }
+
+    function renderEditorChecklist() {
+      const wrap = document.getElementById('ed-checklist-wrap');
+      wrap.innerHTML = edTasks.map((t, i) => `
+        <div class="ed-check-row">
+          <input type="checkbox" ${t.done ? 'checked' : ''} data-ed-chk="${i}" />
+          <input class="input" value="${esc(t.text)}" data-ed-txt="${i}" placeholder="Task item..." style="padding:7px 10px;font-size:13px;" />
+          <button class="close-btn" type="button" data-ed-rm="${i}" style="width:28px;height:28px;">&times;</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-ed-chk]').forEach((el) => { el.onchange = () => { edTasks[+el.dataset.edChk].done = el.checked; }; });
+      wrap.querySelectorAll('[data-ed-txt]').forEach((el) => { el.oninput = () => { edTasks[+el.dataset.edTxt].text = el.value; }; });
+      wrap.querySelectorAll('[data-ed-rm]').forEach((el) => { el.onclick = () => { edTasks.splice(+el.dataset.edRm, 1); renderEditorChecklist(); }; });
+    }
+
+    function renderEditorThumbs() {
+      const wrap = document.getElementById('ed-thumbs');
+      wrap.innerHTML = edImages.map((src, i) => `
+        <div class="editor-thumb">
+          <img src="${src}" alt="Attachment ${i + 1}" />
+          <button type="button" data-rm-img="${i}">&times;</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-rm-img]').forEach((btn) => {
+        btn.onclick = () => { edImages.splice(+btn.dataset.rmImg, 1); renderEditorThumbs(); };
+      });
+    }
+
+    function runLiveDetect() {
+      const text = `${document.getElementById('ed-title').value} ${document.getElementById('ed-body').value}`.toLowerCase();
+      if (text.trim().length < 5) {
+        document.getElementById('smart-detect-bar').classList.add('hidden');
+        return;
+      }
+      const cat = classifyNoteOffline({ title: text, body: '' });
+      let due = null;
+      if (/ today /.test(text)) due = isoToday(0);
+      else if (/ tomorrow /.test(text)) due = isoToday(1);
+      else if (/ next week /.test(text)) due = isoToday(7);
+      let rep = null;
+      if (/ daily /.test(text)) rep = 'daily';
+      else if (/ weekly /.test(text)) rep = 'weekly';
+      else if (/ monthly /.test(text)) rep = 'monthly';
+      else if (/ yearly /.test(text)) rep = 'yearly';
+
+      const parts = [];
+      if (cat !== 'unorganised') parts.push(getCatName(cat));
+      if (due) parts.push(`Due ${due}`);
+      if (rep) parts.push(`Repeat ${rep}`);
+      if (!parts.length) {
+        document.getElementById('smart-detect-bar').classList.add('hidden');
+        return;
+      }
+      detectedApply = { cat, due, rep };
+      document.getElementById('smart-detect-text').textContent = `Detected: ${parts.join(' · ')}`;
+      document.getElementById('smart-detect-bar').classList.remove('hidden');
+    }
+
+    // ---------- IMAGE COMPRESSION + LIVE CAMERA ----------
+    function compressImageDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1000;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+            else { width = Math.round((width * maxDim) / height); height = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = width; c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function handleFiles(files) {
+      if (!files || !files.length) return;
+      for (const f of files) {
+        const reader = new FileReader();
+        await new Promise((resolve) => {
+          reader.onload = async (e) => {
+            const compressed = await compressImageDataUrl(e.target.result);
+            if (compressed) edImages.push(compressed);
+            resolve();
+          };
+          reader.onerror = () => resolve();
+          reader.readAsDataURL(f);
+        });
+      }
+      renderEditorThumbs();
+      showToast(`Attached ${files.length} photo${files.length > 1 ? 's' : ''}`);
+    }
+
+    async function openLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('input-camera').click();
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: cameraFacing } },
+          audio: false
+        });
+        document.getElementById('camera-video').srcObject = cameraStream;
+        document.getElementById('camera-modal').classList.remove('hidden');
+      } catch {
+        document.getElementById('input-camera').click();
+      }
+    }
+
+    function stopLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('camera-modal').classList.add('hidden');
+    }
+
+    // ---------- CATEGORIES MODAL ----------
+    function openCatsModal() {
+      renderCatsManager();
+      document.getElementById('cat-edit-id').value = '';
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-keywords').value = '';
+      document.getElementById('cat-form-heading').textContent = 'Add New Category';
+      selectedCatIcon = 'star';
+      renderCatIconGrid();
+      document.getElementById('cats-modal').classList.remove('hidden');
+    }
+
+    function renderCatIconGrid() {
+      const grid = document.getElementById('cat-icon-grid');
+      grid.innerHTML = ICON_KEYS.map((k) => `
+        <button type="button" class="icon-pick ${selectedCatIcon === k ? 'selected' : ''}" data-pick-icon="${k}">${ICONS[k]}</button>
+      `).join('');
+      grid.querySelectorAll('[data-pick-icon]').forEach((b) => {
+        b.onclick = () => { selectedCatIcon = b.dataset.pickIcon; renderCatIconGrid(); };
+      });
+    }
+
+    function renderCatsManager() {
+      const wrap = document.getElementById('cats-list-wrap');
+      wrap.innerHTML = state.categories.map((c) => `
+        <div class="cat-mgr-row">
+          <div class="cat-mgr-left">
+            <span class="mini-tile-icon" style="width:28px;height:28px;">${ICONS[c.icon] || ICONS.star}</span>
+            <span>${esc(c.name)}</span>
+          </div>
+          <div class="cat-mgr-right">
+            <button class="cred-btn" data-cat-edit="${c.id}">Edit</button>
+            <button class="cred-btn" style="color:#BE123C;" data-cat-del="${c.id}">Delete</button>
+          </div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-cat-edit]').forEach((b) => {
+        b.onclick = () => {
+          const c = state.categories.find((x) => x.id === b.dataset.catEdit);
+          if (!c) return;
+          document.getElementById('cat-edit-id').value = c.id;
+          document.getElementById('cat-name').value = c.name;
+          document.getElementById('cat-keywords').value = (c.keywords || []).join(', ');
+          document.getElementById('cat-form-heading').textContent = `Edit "${c.name}"`;
+          selectedCatIcon = c.icon || 'star';
+          renderCatIconGrid();
+        };
+      });
+      wrap.querySelectorAll('[data-cat-del]').forEach((b) => {
+        b.onclick = async () => {
+          const id = b.dataset.catDel;
+          state.categories = state.categories.filter((x) => x.id !== id);
+          state.notes.forEach((n) => { if (n.category === id) n.category = 'unorganised'; });
+          if (state.activeFilter === id) state.activeFilter = 'all';
+          await saveAll();
+          renderCatsManager();
+          render();
+          showToast('Category deleted');
+        };
+      });
+    }
+
+    // ---------- QUICK GUIDE ----------
+    const GUIDE_ITEMS = [
+      { q: 'How does the Desk Radar work?', a: 'When you add a Due Date to a note, it surfaces automatically inside its Heads-Up Window. Due today/tomorrow items show in Smoked Bronze (1B). Past-due items escalate to Espresso Crimson (1C). When everything is clear, the Desk Radar disappears completely.' },
+      { q: 'How does the Confidential Vault keep my passwords safe?', a: 'Your usernames, passwords, and private notes are encrypted locally in your browser using Web Crypto API (AES-GCM 256-bit + PBKDF2) before being saved to IndexedDB or pushed to GitHub. It auto-locks after 5 minutes of inactivity.' },
+      { q: 'What does the Sync Status dot mean?', a: 'Green = Synced with GitHub, Amber (pulsing) = Syncing now, Red = Error (check repo/token), Grey = Local offline storage only.' },
+      { q: 'How do Take Photo & Upload Photo work?', a: 'Take Photo opens a live in-app camera viewfinder using your rear camera (with a Flip button and native fallback). Upload Photo lets you pick existing images from your gallery. All photos are compressed automatically.' }
+    ];
+    function renderGuide() {
+      const wrap = document.getElementById('guide-accordion');
+      wrap.innerHTML = GUIDE_ITEMS.map((g, i) => `
+        <div class="guide-item">
+          <button class="guide-q" data-g="${i}"><span>${esc(g.q)}</span><span>+</span></button>
+          <div class="guide-a ${i === 0 ? '' : 'hidden'}" id="ga-${i}">${esc(g.a)}</div>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-g]').forEach((b) => {
+        b.onclick = () => document.getElementById(`ga-${b.dataset.g}`).classList.toggle('hidden');
+      });
+    }
+
+    // ---------- TOAST ----------
+    function showToast(msg, actionLabel = null, actionFn = null) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      const btn = document.getElementById('toast-action');
+      if (actionLabel && actionFn) {
+        btn.textContent = actionLabel;
+        btn.classList.remove('hidden');
+        btn.onclick = () => { actionFn(); t.classList.add('hidden'); };
+      } else {
+        btn.classList.add('hidden');
+      }
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), actionLabel ? 4200 : 2400);
+    }
+
+    // ---------- GLOBAL EVENT DELEGATION ----------
+    document.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-close],[data-radar-done],[data-radar-snooze],[data-edit],[data-toggle-task],[data-pin],[data-reply-toggle],[data-reply-send],[data-del-thread],[data-delete],[data-open-img],[data-copy],[data-reveal],[data-edit-vault],[data-del-vault]');
+      if (!el) return;
+
+      if (el.dataset.close) {
+        document.getElementById(el.dataset.close).classList.add('hidden');
+        return;
+      }
+      if (el.dataset.radarDone) {
+        const n = state.notes.find((x) => x.id === el.dataset.radarDone);
+        if (!n) return;
+        if (n.repeat && n.repeat !== 'none') {
+          n.dueAt = nextRepeatDate(n.dueAt, n.repeat);
+          showToast(`Completed · Next due ${n.dueAt}`);
+        } else {
+          n.done = true;
+          showToast('Marked done');
+        }
+        await saveAll(); render(); return;
+      }
+      if (el.dataset.radarSnooze) {
+        const n = state.notes.find((x) => x.id === el.dataset.radarSnooze);
+        if (!n) return;
+        n.dueAt = isoToday(1);
+        await saveAll(); render(); showToast('Snoozed to tomorrow'); return;
+      }
+      if (el.dataset.edit) { openEditor(el.dataset.edit, false); return; }
+      if (el.dataset.toggleTask) {
+        const [nid, tid] = el.dataset.toggleTask.split('|');
+        const n = state.notes.find((x) => x.id === nid);
+        const t = n?.tasks?.find((x) => x.id === tid);
+        if (t) { t.done = !t.done; await saveAll(); render(); }
+        return;
+      }
+      if (el.dataset.pin) {
+        const n = state.notes.find((x) => x.id === el.dataset.pin);
+        if (n) { n.pinned = !n.pinned; await saveAll(); render(); showToast(n.pinned ? 'Pinned' : 'Unpinned'); }
+        return;
+      }
+      if (el.dataset.replyToggle) {
+        const row = document.getElementById(`reply-row-${el.dataset.replyToggle}`);
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) document.getElementById(`reply-input-${el.dataset.replyToggle}`).focus();
+        return;
+      }
+      if (el.dataset.replySend) {
+        const nid = el.dataset.replySend;
+        const inp = document.getElementById(`reply-input-${nid}`);
+        const val = inp.value.trim();
+        if (!val) return;
+        const n = state.notes.find((x) => x.id === nid);
+        if (n) {
+          n.threads = n.threads || [];
+          n.threads.push({ id: uid('th'), text: val, createdAt: Date.now() });
+          await saveAll(); render();
+        }
+        return;
+      }
+      if (el.dataset.delThread) {
+        const [nid, thid] = el.dataset.delThread.split('|');
+        const n = state.notes.find((x) => x.id === nid);
+        if (n) { n.threads = (n.threads || []).filter((x) => x.id !== thid); await saveAll(); render(); }
+        return;
+      }
+      if (el.dataset.delete) {
+        const id = el.dataset.delete;
+        const idx = state.notes.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        undoSnapshot = { item: state.notes[idx], idx };
+        state.notes.splice(idx, 1);
+        await saveAll(); render();
+        showToast('Note deleted', 'Undo', async () => {
+          if (!undoSnapshot) return;
+          state.notes.splice(undoSnapshot.idx, 0, undoSnapshot.item);
+          undoSnapshot = null;
+          await saveAll(); render();
+        });
+        return;
+      }
+      if (el.dataset.openImg) {
+        const [nid, i] = el.dataset.openImg.split('|');
+        const n = state.notes.find((x) => x.id === nid);
+        if (n?.images?.[+i]) {
+          document.getElementById('lightbox-img').src = n.images[+i];
+          document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+        return;
+      }
+      if (el.dataset.copy) {
+        try { await navigator.clipboard.writeText(el.dataset.copy); showToast('Copied to clipboard'); } catch { showToast('Copy unavailable'); }
+        bumpVaultTimer(); return;
+      }
+      if (el.dataset.reveal) {
+        const span = document.querySelector(`[data-pw-val="${el.dataset.reveal}"]`);
+        if (!span) return;
+        const shown = span.dataset.shown === '1';
+        span.textContent = shown ? '••••••••••' : span.dataset.real;
+        span.dataset.shown = shown ? '0' : '1';
+        el.textContent = shown ? 'Show' : 'Hide';
+        bumpVaultTimer(); return;
+      }
+      if (el.dataset.editVault) { openEditor(el.dataset.editVault, true); return; }
+      if (el.dataset.delVault) {
+        state.vaultItems = state.vaultItems.filter((x) => x.id !== el.dataset.delVault);
+        await saveAll(); render(); showToast('Vault entry deleted'); return;
+      }
+    });
+
+    // ---------- STATIC WIRING ----------
+    document.getElementById('fab-new').onclick = () => openEditor(null, state.activeFilter === 'vault');
+    document.getElementById('bento-all-card').onclick = () => { state.activeFilter = 'all'; render(); };
+    document.getElementById('bento-donut-card').onclick = (e) => {
+      if (e.target.id === 'donut-action-btn') return;
+      state.donutMode = state.donutMode === 0 ? 1 : 0;
+      renderBento();
+    };
+    document.getElementById('donut-action-btn').onclick = (e) => {
+      e.stopPropagation();
+      if (state.donutMode === 0) {
+        const unsorted = state.notes.filter((n) => n.category === 'unorganised').length;
+        if (unsorted) runAutoSort();
+        else { state.activeFilter = 'today'; render(); }
+      } else {
+        state.activeFilter = 'today'; render();
+      }
+    };
+
+    document.getElementById('btn-search-toggle').onclick = () => {
+      const w = document.getElementById('search-wrap');
+      w.classList.toggle('hidden');
+      document.getElementById('btn-search-toggle').classList.toggle('active', !w.classList.contains('hidden'));
+      if (!w.classList.contains('hidden')) document.getElementById('search-input').focus();
+    };
+    document.getElementById('search-input').oninput = (e) => { state.searchQuery = e.target.value; renderFeed(); };
+    document.getElementById('search-clear').onclick = () => {
+      document.getElementById('search-input').value = '';
+      state.searchQuery = '';
+      renderFeed();
+    };
+
+    document.getElementById('btn-settings').onclick = () => {
+      document.getElementById('gh-repo').value = state.settings.ghRepo || '';
+      document.getElementById('gh-path').value = state.settings.ghPath || 'data.json';
+      document.getElementById('gh-token').value = state.settings.ghToken || '';
+      document.getElementById('gemini-key').value = state.settings.geminiKey || '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    };
+    ['gh-repo','gh-path','gh-token','gemini-key'].forEach((id) => {
+      document.getElementById(id).onchange = async () => {
+        state.settings.ghRepo = document.getElementById('gh-repo').value.trim();
+        state.settings.ghPath = document.getElementById('gh-path').value.trim() || 'data.json';
+        state.settings.ghToken = document.getElementById('gh-token').value.trim();
+        state.settings.geminiKey = document.getElementById('gemini-key').value.trim();
+        await saveAll();
+      };
+    });
+    document.getElementById('btn-gh-push').onclick = () => githubPush(false);
+    document.getElementById('btn-gh-pull').onclick = () => githubPull(false);
+    document.getElementById('btn-open-cats').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); openCatsModal(); };
+    document.getElementById('btn-open-guide').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); renderGuide(); document.getElementById('guide-modal').classList.remove('hidden'); };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify({ notes: state.notes, categories: state.categories, vaultMeta: state.vaultMeta, vaultItems: state.vaultItems }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `a2note-backup-${isoToday(0)}.json`;
+      a.click();
+    };
+    document.getElementById('btn-import-json').onclick = () => document.getElementById('input-import-json').click();
+    document.getElementById('input-import-json').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const j = JSON.parse(await f.text());
+        if (Array.isArray(j.notes)) state.notes = j.notes;
+        if (Array.isArray(j.categories) && j.categories.length) state.categories = j.categories;
+        if (j.vaultMeta) state.vaultMeta = j.vaultMeta;
+        if (Array.isArray(j.vaultItems)) state.vaultItems = j.vaultItems;
+        await saveAll(); render(); showToast('Backup imported');
+      } catch { showToast('Invalid JSON file'); }
+      e.target.value = '';
+    };
+    document.getElementById('btn-reset-demo').onclick = async () => {
+      state.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.notes = buildSeedNotes();
+      state.activeFilter = 'all';
+      await saveAll();
+      document.getElementById('settings-modal').classList.add('hidden');
+      render();
+      showToast('Sample data restored');
+    };
+
+    // Editor wiring
+    document.getElementById('ed-title').oninput = runLiveDetect;
+    document.getElementById('ed-body').oninput = runLiveDetect;
+    document.getElementById('smart-detect-apply').onclick = () => {
+      if (!detectedApply) return;
+      if (detectedApply.cat && detectedApply.cat !== 'unorganised') document.getElementById('ed-category').value = detectedApply.cat;
+      if (detectedApply.due) document.getElementById('ed-due').value = detectedApply.due;
+      if (detectedApply.rep) document.getElementById('ed-repeat').value = detectedApply.rep;
+      document.getElementById('smart-detect-bar').classList.add('hidden');
+    };
+    document.getElementById('ed-add-check').onclick = () => {
+      edTasks.push({ id: uid('t'), text: '', done: false });
+      renderEditorChecklist();
+    };
+    document.getElementById('ed-category').onchange = (e) => {
+      const isV = e.target.value === 'vault';
+      document.getElementById('ed-vault-fields').classList.toggle('hidden', !isV);
+      document.getElementById('ed-tasks-field').classList.toggle('hidden', isV);
+      document.getElementById('ed-media-field').classList.toggle('hidden', isV);
+    };
+    document.getElementById('btn-take-photo').onclick = openLiveCamera;
+    document.getElementById('btn-upload-photo').onclick = () => document.getElementById('input-upload').click();
+    document.getElementById('input-camera').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+    document.getElementById('input-upload').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+
+    document.getElementById('btn-camera-close').onclick = stopLiveCamera;
+    document.getElementById('btn-camera-fallback').onclick = () => { stopLiveCamera(); document.getElementById('input-camera').click(); };
+    document.getElementById('btn-camera-flip').onclick = async () => {
+      cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+      stopLiveCamera();
+      await openLiveCamera();
+    };
+    document.getElementById('btn-camera-snap').onclick = async () => {
+      const v = document.getElementById('camera-video');
+      const c = document.getElementById('camera-canvas');
+      if (!v.videoWidth) return;
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      const compressed = await compressImageDataUrl(c.toDataURL('image/jpeg', 0.85));
+      if (compressed) { edImages.push(compressed); renderEditorThumbs(); showToast('Photo captured'); }
+      stopLiveCamera();
+    };
+
+    document.getElementById('ed-save-btn').onclick = async () => {
+      const title = document.getElementById('ed-title').value.trim();
+      const body = document.getElementById('ed-body').value.trim();
+      const category = document.getElementById('ed-category').value;
+      if (!title && !body) return showToast('Add a title or note first');
+
+      if (category === 'vault') {
+        if (!vaultUnlocked || !vaultKey) return showToast('Unlock Vault first');
+        const obj = {
+          id: editingNoteId || uid('v'),
+          title: title,
+          body,
+          user: document.getElementById('ed-cred-user').value.trim(),
+          pass: document.getElementById('ed-cred-pass').value.trim(),
+          url: document.getElementById('ed-cred-url').value.trim(),
+          createdAt: Date.now()
+        };
+        const payload = await encryptVaultObj(obj, vaultKey);
+        const idx = state.vaultItems.findIndex((x) => x.id === obj.id);
+        if (idx >= 0) state.vaultItems[idx].payload = payload;
+        else state.vaultItems.unshift({ id: obj.id, payload, createdAt: obj.createdAt });
+        await saveAll();
+        document.getElementById('editor-modal').classList.add('hidden');
+        render();
+        showToast('Saved & encrypted in Vault');
+        return;
+      }
+
+      const cleanTasks = edTasks.filter((t) => t.text.trim());
+      if (editingNoteId) {
+        const n = state.notes.find((x) => x.id === editingNoteId);
+        if (n) {
+          n.title = title;
+          n.body = body;
+          n.category = category;
+          n.dueAt = document.getElementById('ed-due').value || null;
+          n.leadDays = parseInt(document.getElementById('ed-lead').value, 10) || 3;
+          n.repeat = document.getElementById('ed-repeat').value;
+          n.pinned = document.getElementById('ed-pin').checked;
+          n.tasks = cleanTasks;
+          n.images = [...edImages];
+          n.updatedAt = Date.now();
+        }
+      } else {
+        state.notes.unshift({
+          id: uid('n'),
+          title: title,
+          body,
+          category,
+          dueAt: document.getElementById('ed-due').value || null,
+          leadDays: parseInt(document.getElementById('ed-lead').value, 10) || 3,
+          repeat: document.getElementById('ed-repeat').value,
+          done: false,
+          pinned: document.getElementById('ed-pin').checked,
+          tasks: cleanTasks,
+          images: [...edImages],
+          threads: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+      }
+      await saveAll();
+      document.getElementById('editor-modal').classList.add('hidden');
+      render();
+      showToast(editingNoteId ? 'Note updated' : 'Note saved');
+    };
+
+    document.getElementById('ed-delete-btn').onclick = async () => {
+      if (!editingNoteId) return;
+      if (document.getElementById('ed-category').value === 'vault') {
+        state.vaultItems = state.vaultItems.filter((x) => x.id !== editingNoteId);
+      } else {
+        state.notes = state.notes.filter((x) => x.id !== editingNoteId);
+      }
+      await saveAll();
+      document.getElementById('editor-modal').classList.add('hidden');
+      render();
+      showToast('Deleted');
+    };
+
+    // Category form wiring
+    document.getElementById('cat-cancel-edit').onclick = () => {
+      document.getElementById('cat-edit-id').value = '';
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-keywords').value = '';
+      document.getElementById('cat-form-heading').textContent = 'Add New Category';
+    };
+    document.getElementById('cat-save-btn').onclick = async () => {
+      const name = document.getElementById('cat-name').value.trim();
+      if (!name) return showToast('Enter a category name');
+      const kw = document.getElementById('cat-keywords').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const editId = document.getElementById('cat-edit-id').value;
+      if (editId) {
+        const c = state.categories.find((x) => x.id === editId);
+        if (c) { c.name = name; c.icon = selectedCatIcon; c.keywords = kw; }
+      } else {
+        const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.random().toString(36).slice(2, 5);
+        state.categories.push({ id, name, icon: selectedCatIcon, keywords: kw });
+      }
+      await saveAll();
+      document.getElementById('cat-edit-id').value = '';
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-keywords').value = '';
+      document.getElementById('cat-form-heading').textContent = 'Add New Category';
+      renderCatsManager();
+      render();
+      showToast('Category saved');
+    };
+
+    // Boot + Service Worker
+    (async () => {
+      await loadAll();
+      render();
+      if (state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
+        githubPull(true);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
+          githubPull(true);
+        }
+      });
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
