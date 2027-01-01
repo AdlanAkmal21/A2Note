@@ -2064,7 +2064,7 @@
       const settings = await idbGet('settings');
 
       state.categories = Array.isArray(categories) && categories.length ? categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-      state.notes = Array.isArray(notes) ? notes : buildSeedNotes();
+      state.notes = Array.isArray(notes) ? notes : (settings?.ghRepo && settings?.ghToken ? [] : buildSeedNotes());
       state.vaultMeta = vaultMeta || null;
       state.vaultItems = Array.isArray(vaultItems) ? vaultItems : [];
       state.settings = settings ? Object.assign({ ghRepo: '', ghPath: 'data.json', ghToken: '', geminiKey: '' }, settings) : state.settings;
@@ -2136,6 +2136,73 @@
       }, 3000);
     }
 
+    // ---------- GITHUB /PHOTOS/ STORAGE ----------
+    const photoCacheMem = new Map();
+
+    async function ghUploadPhoto(dataUrl, filename) {
+      const { ghRepo, ghToken } = state.settings;
+      if (!ghRepo || !ghToken) return dataUrl;
+      const b64 = dataUrl.split(',')[1];
+      if (!b64) return dataUrl;
+      const path = `photos/${filename}`;
+      const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${path}`;
+      const headers = {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      let sha = null;
+      const check = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (check.ok) sha = (await check.json()).sha;
+      const body = { message: `A2Note photo ${filename}`, content: b64 };
+      if (sha) body.sha = sha;
+      const res = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`Photo upload failed (${res.status})`);
+      photoCacheMem.set(path, dataUrl);
+      await idbSet('img_' + path, dataUrl);
+      return path;
+    }
+
+    async function ghFetchPhoto(pathOrDataUrl) {
+      if (!pathOrDataUrl || pathOrDataUrl.startsWith('data:')) return pathOrDataUrl;
+      if (photoCacheMem.has(pathOrDataUrl)) return photoCacheMem.get(pathOrDataUrl);
+      const cached = await idbGet('img_' + pathOrDataUrl);
+      if (cached) { photoCacheMem.set(pathOrDataUrl, cached); return cached; }
+      const { ghRepo, ghToken } = state.settings;
+      if (!ghRepo || !ghToken || !navigator.onLine) return null;
+      const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${pathOrDataUrl}`;
+      const res = await fetch(`${apiUrl}?t=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' },
+        cache: 'no-store'
+      });
+      if (!res.ok) return null;
+      const j = await res.json();
+      let b64 = (j.content || '').replace(/\n/g, '');
+      if (!b64 && j.sha) {
+        const blobRes = await fetch(`https://api.github.com/repos/${ghRepo}/git/blobs/${j.sha}`, {
+          headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' }
+        });
+        if (blobRes.ok) b64 = ((await blobRes.json()).content || '').replace(/\n/g, '');
+      }
+      if (!b64) return null;
+      const dataUrl = `data:image/jpeg;base64,${b64}`;
+      photoCacheMem.set(pathOrDataUrl, dataUrl);
+      await idbSet('img_' + pathOrDataUrl, dataUrl);
+      return dataUrl;
+    }
+
+    async function uploadPendingPhotosForNote(note) {
+      if (!note || !Array.isArray(note.images) || !note.images.length) return;
+      const { ghRepo, ghToken } = state.settings;
+      if (!ghRepo || !ghToken || !navigator.onLine) return;
+      for (let i = 0; i < note.images.length; i++) {
+        if (note.images[i] && note.images[i].startsWith('data:')) {
+          const fname = `${note.id}_${Date.now()}_${i}.jpg`;
+          note.images[i] = await ghUploadPhoto(note.images[i], fname);
+        }
+      }
+    }
+
     async function githubPush(silent = false) {
       const { ghRepo, ghPath, ghToken } = state.settings;
       if (!ghRepo || !ghToken) {
@@ -2144,18 +2211,36 @@
       }
       setSyncStatus('syncing');
       try {
+        // 1. Upload any new base64 photos serially to /photos/ first
+        for (const n of state.notes) {
+          await uploadPendingPhotosForNote(n);
+        }
+
         const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
         const headers = {
           Authorization: `Bearer ${ghToken}`,
           Accept: 'application/vnd.github+json',
           'Content-Type': 'application/json'
         };
+
+        // 2. Safety check: never overwrite real GitHub notes with empty/sample data
         let sha = null;
         const head = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
         if (head.ok) {
           const j = await head.json();
           sha = j.sha;
+          try {
+            const remoteData = JSON.parse(decodeURIComponent(escape(atob((j.content || '').replace(/\n/g, '')))));
+            const remoteCount = Array.isArray(remoteData.notes) ? remoteData.notes.length : 0;
+            const localIsOnlySeed = state.notes.length === 1 && state.notes[0].id === 'n1';
+            if (remoteCount > 0 && (state.notes.length === 0 || localIsOnlySeed)) {
+              setSyncStatus('error');
+              if (!silent) showToast('Blocked overwrite: pull from GitHub first!');
+              return;
+            }
+          } catch {}
         }
+
         const nowIso = new Date().toISOString();
         const payload = JSON.stringify({
           app: 'A2Note',
@@ -2170,16 +2255,13 @@
           content: btoa(unescape(encodeURIComponent(payload)))
         };
         if (sha) body.sha = sha;
-        const res = await fetch(apiUrl, {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify(body)
-        });
+        const res = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
         }
         await idbSet('lastSyncAt', nowIso);
+        await saveAll(true);
         setSyncStatus('synced');
         if (!silent) showToast('Pushed to GitHub');
       } catch (e) {
@@ -3110,8 +3192,13 @@
         const [nid, i] = el.dataset.openImg.split('|');
         const n = state.notes.find((x) => x.id === nid);
         if (n?.images?.[+i]) {
-          document.getElementById('lightbox-img').src = n.images[+i];
-          document.getElementById('lightbox-modal').classList.remove('hidden');
+          const src = await ghFetchPhoto(n.images[+i]);
+          if (src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+          } else {
+            showToast('Could not load photo (check connection)');
+          }
         }
         return;
       }
