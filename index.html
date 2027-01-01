@@ -74,6 +74,85 @@
     button { cursor: pointer; }
     .hidden { display: none !important; }
 
+    /* Auth / Vault Connect Screen (A2Finance-style) */
+    .auth-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(160deg, #F8FAFC 0%, #EEF2FF 55%, #FFFFFF 100%);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 26px;
+      padding: 30px 24px 26px;
+      box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.04);
+      text-align: center;
+    }
+    .auth-logo {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #2563EB, #4338CA);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.45);
+    }
+    .auth-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+    .auth-title span { color: var(--cobalt); }
+    .auth-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 22px;
+      line-height: 1.45;
+    }
+    .auth-form {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .auth-error {
+      background: #FFF1F2;
+      border: 1px solid #FECDD3;
+      color: #9F1239;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 11px;
+      text-align: left;
+    }
+    .auth-local-link {
+      margin-top: 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
     .app-shell {
       max-width: 480px;
       margin: 0 auto;
@@ -81,7 +160,7 @@
       min-height: 100vh;
     }
 
-    /* Compact Header (shrunk slightly above On Desk Radar) */
+    /* Compact Header */
     .top-header {
       display: flex;
       align-items: center;
@@ -367,7 +446,7 @@
       flex-shrink: 0;
     }
 
-    /* Bento Overview Row (with more Y-spacing) */
+    /* Bento Overview Row */
     .bento-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -481,7 +560,7 @@
       white-space: nowrap;
     }
 
-    /* Option C: Mini Icon Tiles Carousel with smooth scroll-snap */
+    /* Mini Icon Tiles Carousel */
     .tile-strip {
       display: flex;
       gap: 9px;
@@ -650,7 +729,7 @@
       border-radius: 999px;
     }
 
-    /* Note Cards (generous Y-spacing) */
+    /* Note Cards */
     .note-list { display: flex; flex-direction: column; gap: 15px; }
     .note-card {
       border-radius: var(--r-xl);
@@ -917,7 +996,7 @@
     }
     .fab:active { transform: scale(0.92); }
 
-    /* Modals & Sheets with Swipe Handle & Motion */
+    /* Modals & Sheets */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -1155,6 +1234,7 @@
       padding: 13px 16px;
       border-radius: 14px;
     }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-secondary {
       border: 1px solid #CBD5E1;
       background: #FFFFFF;
@@ -1333,6 +1413,19 @@
       margin-bottom: 12px;
     }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .sync-info-line {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .guide-item {
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -1416,7 +1509,44 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <!-- A2Finance-style GitHub Vault Connect / Login Screen -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-logo" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="14" width="44" height="40" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5"/>
+          <rect x="19" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+          <rect x="29.5" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+          <rect x="40" y="8" width="5" height="10" rx="2.5" fill="#0F172A"/>
+          <circle cx="24" cy="32" r="2.8" fill="#0F172A"/>
+          <circle cx="40" cy="32" r="2.8" fill="#0F172A"/>
+          <path d="M26 40 Q32 45 38 40" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">A2<span>Note</span></h1>
+      <p class="auth-sub">Connect your private GitHub repository to auto-sync notes, checklists, photos &amp; Vault.</p>
+      <form id="auth-form" class="auth-form">
+        <div class="auth-field">
+          <label for="auth-owner">GitHub Owner</label>
+          <input class="input" id="auth-owner" type="text" placeholder="e.g., AdlanAkmal21" autocomplete="username" required />
+        </div>
+        <div class="auth-field">
+          <label for="auth-repo">Repository Name</label>
+          <input class="input" id="auth-repo" type="text" placeholder="e.g., a2note-vault" required />
+        </div>
+        <div class="auth-field">
+          <label for="auth-token">Fine-Grained GitHub Token</label>
+          <input class="input" id="auth-token" type="password" placeholder="github_pat_... or ghp_..." autocomplete="current-password" required />
+        </div>
+        <div id="auth-error" class="auth-error hidden"></div>
+        <button type="submit" class="btn-primary full-w" id="auth-submit-btn" style="margin-top:4px;">Sync &amp; Open A2Note</button>
+      </form>
+      <button type="button" class="auth-local-link" id="auth-skip-local">Continue offline / local only</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-shell hidden" id="app-shell">
     <!-- Compact Header -->
     <header class="top-header">
       <div class="brand-group">
@@ -1481,7 +1611,7 @@
       </div>
     </section>
 
-    <!-- Option C: Mini Icon Tiles Carousel -->
+    <!-- Mini Icon Tiles Carousel -->
     <nav class="tile-strip" id="tile-strip" aria-label="Categories"></nav>
 
     <!-- Feed Header -->
@@ -1495,7 +1625,7 @@
   </div>
 
   <!-- Floating Action Button -->
-  <button class="fab" id="fab-new" aria-label="New Note">
+  <button class="fab hidden" id="fab-new" aria-label="New Note">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
   </button>
 
@@ -1554,7 +1684,6 @@
         <select class="select" id="ed-category"></select>
       </div>
 
-      <!-- Revised Add Note System: Regular note by default, opt-in Reminder or Checklist -->
       <div class="mode-toggle-row" id="ed-mode-toggles">
         <label class="mode-toggle-card" id="toggle-reminder-label">
           <input type="checkbox" id="ed-has-reminder" />
@@ -1566,7 +1695,7 @@
         </label>
       </div>
 
-      <!-- Reminder Fields (revealed when Reminder is checked) -->
+      <!-- Reminder Fields -->
       <div id="ed-reminder-fields" class="hidden" style="background:#F8FAFC;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:16px;">
         <div class="field" style="margin-bottom:10px;">
           <label>Due Date (Desk Radar)</label>
@@ -1605,7 +1734,7 @@
         <input class="input" id="ed-cred-url" placeholder="Website or Router URL (optional)" />
       </div>
 
-      <!-- Checklist (revealed when Checklist is checked) -->
+      <!-- Checklist -->
       <div class="field hidden" id="ed-tasks-field" style="background:#F8FAFC;border:1px solid var(--line);border-radius:14px;padding:12px;">
         <label>Checklist / To-Do Items</label>
         <div id="ed-checklist-wrap"></div>
@@ -1659,7 +1788,7 @@
     </div>
   </div>
 
-  <!-- Settings & Sync Modal -->
+  <!-- Settings & Auto-Sync Modal (No manual Push/Pull buttons) -->
   <div class="backdrop hidden" id="settings-modal">
     <div class="sheet" data-swipe-close="settings-modal">
       <div class="sheet-handle-wrap" data-drag-handle="true"><span class="sheet-handle"></span></div>
@@ -1669,31 +1798,18 @@
       </div>
 
       <div class="settings-group">
-        <h4>Sync Status</h4>
+        <h4>GitHub Auto-Sync</h4>
         <div class="legend-row">
           <span class="legend-item"><span class="sync-dot synced"></span> Synced</span>
           <span class="legend-item"><span class="sync-dot syncing"></span> Syncing</span>
           <span class="legend-item"><span class="sync-dot error"></span> Error</span>
           <span class="legend-item"><span class="sync-dot"></span> Local</span>
         </div>
-        <div class="field">
-          <label>GitHub Repo (owner/repo)</label>
-          <input class="input" id="gh-repo" placeholder="e.g., AdlanAkmal21/a2note-vault" />
+        <div class="sync-info-line">
+          <span id="settings-repo-display">Not connected</span>
+          <span id="settings-sync-label" style="font-weight:700;color:var(--cobalt);">Local</span>
         </div>
-        <div class="row-2">
-          <div class="field" style="margin-bottom:0;">
-            <label>File Path</label>
-            <input class="input" id="gh-path" placeholder="data.json" value="data.json" />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>GitHub Token</label>
-            <input class="input" id="gh-token" type="password" placeholder="ghp_..." />
-          </div>
-        </div>
-        <div class="row-2" style="margin-top:12px;">
-          <button class="btn-secondary" type="button" id="btn-gh-pull">Pull from GitHub</button>
-          <button class="btn-primary" type="button" id="btn-gh-push" style="padding:10px 14px;font-size:13px;">Push to GitHub</button>
-        </div>
+        <button class="btn-secondary full-w" type="button" id="btn-open-connect">Connect / Disconnect GitHub</button>
       </div>
 
       <div class="settings-group">
@@ -1864,7 +1980,7 @@
     // ---------- DRAFT AUTO-SAVE ----------
     const DRAFT_KEY = 'a2note_new_note_draft';
     function saveDraft() {
-      if (editingNoteId) return; // only auto-save drafts for new notes
+      if (editingNoteId) return;
       const draft = {
         title: document.getElementById('ed-title').value,
         body: document.getElementById('ed-body').value,
@@ -2027,9 +2143,9 @@
       vaultMeta: null,
       vaultItems: [],
       settings: { ghRepo: '', ghPath: 'data.json', ghToken: '', geminiKey: '' },
-      activeFilter: 'all', // 'all' | 'reminders' | 'checklists' | 'today' | 'vault' | 'unorganised' | categoryId
+      activeFilter: 'all',
       searchQuery: '',
-      donutMode: 0, // 0 = Reminders, 1 = Checklists
+      donutMode: 0,
       radarExpanded: false,
       syncStatus: 'local'
     };
@@ -2044,6 +2160,34 @@
     let cameraStream = null;
     let cameraFacing = 'environment';
     let selectedCatIcon = 'briefcase';
+
+    // ---------- AUTH / APP SHELL SWITCH ----------
+    function showAuthScreen(prefillError = '') {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('fab-new').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+
+      const repoStr = state.settings.ghRepo || '';
+      const [owner, repo] = repoStr.includes('/') ? repoStr.split('/') : ['AdlanAkmal21', ''];
+      document.getElementById('auth-owner').value = owner || '';
+      document.getElementById('auth-repo').value = repo || '';
+      document.getElementById('auth-token').value = state.settings.ghToken || '';
+
+      const errEl = document.getElementById('auth-error');
+      if (prefillError) {
+        errEl.textContent = prefillError;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    function showAppShell() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('fab-new').classList.remove('hidden');
+      render();
+    }
 
     // ---------- PERSISTENCE ----------
     async function saveAll(skipSync = false) {
@@ -2123,7 +2267,12 @@
     function setSyncStatus(st) {
       state.syncStatus = st;
       const dot = document.getElementById('header-sync-dot');
-      dot.className = 'sync-dot' + (st === 'local' ? '' : ' ' + st);
+      if (dot) dot.className = 'sync-dot' + (st === 'local' ? '' : ' ' + st);
+      const lbl = document.getElementById('settings-sync-label');
+      if (lbl) {
+        lbl.textContent = st === 'synced' ? 'Synced' : st === 'syncing' ? 'Syncing...' : st === 'error' ? 'Error' : 'Local';
+        lbl.style.color = st === 'synced' ? 'var(--sync-synced)' : st === 'syncing' ? 'var(--sync-syncing)' : st === 'error' ? 'var(--sync-error)' : 'var(--muted)';
+      }
     }
 
     let autoSyncTimer = null;
@@ -2133,7 +2282,7 @@
       clearTimeout(autoSyncTimer);
       autoSyncTimer = setTimeout(() => {
         githubPush(true);
-      }, 3000);
+      }, 2500);
     }
 
     // ---------- GITHUB /PHOTOS/ STORAGE ----------
@@ -2205,13 +2354,9 @@
 
     async function githubPush(silent = false) {
       const { ghRepo, ghPath, ghToken } = state.settings;
-      if (!ghRepo || !ghToken) {
-        if (!silent) showToast('Enter GitHub repo & token first');
-        return;
-      }
+      if (!ghRepo || !ghToken) return;
       setSyncStatus('syncing');
       try {
-        // 1. Upload any new base64 photos serially to /photos/ first
         for (const n of state.notes) {
           await uploadPendingPhotosForNote(n);
         }
@@ -2223,7 +2368,6 @@
           'Content-Type': 'application/json'
         };
 
-        // 2. Safety check: never overwrite real GitHub notes with empty/sample data
         let sha = null;
         const head = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: 'no-store' });
         if (head.ok) {
@@ -2235,7 +2379,7 @@
             const localIsOnlySeed = state.notes.length === 1 && state.notes[0].id === 'n1';
             if (remoteCount > 0 && (state.notes.length === 0 || localIsOnlySeed)) {
               setSyncStatus('error');
-              if (!silent) showToast('Blocked overwrite: pull from GitHub first!');
+              if (!silent) showToast('Blocked overwrite: re-sync from GitHub first');
               return;
             }
           } catch {}
@@ -2263,19 +2407,16 @@
         await idbSet('lastSyncAt', nowIso);
         await saveAll(true);
         setSyncStatus('synced');
-        if (!silent) showToast('Pushed to GitHub');
+        if (!silent) showToast('Synced to GitHub');
       } catch (e) {
         setSyncStatus('error');
-        if (!silent) showToast(`Push failed: ${e.message}`);
+        if (!silent) showToast(`Sync failed: ${e.message}`);
       }
     }
 
     async function githubPull(silent = false) {
       const { ghRepo, ghPath, ghToken } = state.settings;
-      if (!ghRepo || !ghToken) {
-        if (!silent) showToast('Enter GitHub repo & token first');
-        return;
-      }
+      if (!ghRepo || !ghToken) return { ok: false, error: 'Missing repository or token' };
       setSyncStatus('syncing');
       try {
         const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${ghPath || 'data.json'}`;
@@ -2286,6 +2427,19 @@
           },
           cache: 'no-store'
         });
+        if (res.status === 404) {
+          // Repo exists or file not yet created — treat as valid empty start if repo is reachable
+          const repoCheck = await fetch(`https://api.github.com/repos/${ghRepo}`, {
+            headers: { Authorization: `Bearer ${ghToken}`, Accept: 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+          if (!repoCheck.ok) {
+            throw new Error(`Repository not found or token lacks access (${repoCheck.status})`);
+          }
+          setSyncStatus('synced');
+          await saveAll(true);
+          return { ok: true, created: true };
+        }
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           throw new Error(`HTTP ${res.status}: ${err.message || res.statusText}`);
@@ -2295,7 +2449,7 @@
         const localSync = await idbGet('lastSyncAt');
         if (silent && localSync && decoded.updatedAt && decoded.updatedAt <= localSync) {
           setSyncStatus('synced');
-          return;
+          return { ok: true, upToDate: true };
         }
         if (Array.isArray(decoded.notes)) state.notes = decoded.notes;
         if (Array.isArray(decoded.categories) && decoded.categories.length) state.categories = decoded.categories;
@@ -2305,10 +2459,12 @@
         if (decoded.updatedAt) await idbSet('lastSyncAt', decoded.updatedAt);
         setSyncStatus('synced');
         render();
-        if (!silent) showToast('Pulled latest data');
+        if (!silent) showToast('Synced with GitHub');
+        return { ok: true };
       } catch (e) {
         setSyncStatus('error');
-        if (!silent) showToast(`Pull failed: ${e.message}`);
+        if (!silent) showToast(`Sync failed: ${e.message}`);
+        return { ok: false, error: e.message };
       }
     }
 
@@ -3005,9 +3161,9 @@
 
     // ---------- QUICK GUIDE ----------
     const GUIDE_ITEMS = [
+      { q: 'How does GitHub Auto-Sync work?', a: 'Once connected from the Sync screen, A2Note automatically pulls the latest data when you open the app and pushes changes in the background whenever you edit or add a note.' },
       { q: 'How do Reminders & Checklists work?', a: 'Every new note starts as a simple regular note. Toggle "Reminder" to add a Due Date (which surfaces on Desk Radar), or toggle "Checklist" to add interactive to-do items.' },
       { q: 'What happens if I swipe down while typing a note?', a: 'Your new note is auto-saved as a draft while you type. If you accidentally swipe down or close the modal with unsaved text, A2Note will ask before discarding and restore your draft next time you tap +.' },
-      { q: 'Swipe gestures across A2Note', a: 'Swipe down on any pop-up sheet handle to dismiss it. Swipe left/right on the Bento Donut card to switch between Reminders and Checklists. Swipe smoothly across the category carousel.' },
       { q: 'How does the Confidential Vault keep my passwords safe?', a: 'Your usernames, passwords, and private notes are encrypted locally in your browser using Web Crypto API (AES-GCM 256-bit + PBKDF2) before being saved to IndexedDB or pushed to GitHub. It auto-locks after 5 minutes of inactivity.' }
     ];
     function renderGuide() {
@@ -3040,9 +3196,8 @@
       toastTimer = setTimeout(() => t.classList.add('hidden'), actionLabel ? 4200 : 2400);
     }
 
-    // ---------- SWIPE MOTIONS (Bottom Sheets + Bento Donut Card) ----------
+    // ---------- SWIPE MOTIONS ----------
     function initSwipeGestures() {
-      // Bottom sheet swipe-down to close (with unsaved guard for editor-modal)
       document.querySelectorAll('.sheet[data-swipe-close]').forEach((sheet) => {
         const modalId = sheet.dataset.swipeClose;
         const handle = sheet.querySelector('[data-drag-handle]');
@@ -3086,7 +3241,6 @@
         });
       });
 
-      // Bento Donut Card swipe left/right to toggle Reminders <-> Checklists
       const donutCard = document.getElementById('bento-donut-card');
       let dStartX = 0;
       donutCard.addEventListener('touchstart', (e) => {
@@ -3222,6 +3376,42 @@
       }
     });
 
+    // ---------- AUTH FORM WIRING ----------
+    document.getElementById('auth-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const owner = document.getElementById('auth-owner').value.trim();
+      const repo = document.getElementById('auth-repo').value.trim();
+      const token = document.getElementById('auth-token').value.trim();
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+
+      if (!owner || !repo || !token) return;
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Syncing...';
+
+      state.settings.ghRepo = `${owner}/${repo}`;
+      state.settings.ghPath = state.settings.ghPath || 'data.json';
+      state.settings.ghToken = token;
+
+      const res = await githubPull(false);
+      btn.disabled = false;
+      btn.textContent = 'Sync & Open A2Note';
+
+      if (res && res.ok) {
+        await saveAll(true);
+        showAppShell();
+      } else {
+        errEl.textContent = res?.error || 'Could not connect to GitHub. Check owner, repo, and token.';
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('auth-skip-local').onclick = () => {
+      localStorage.setItem('a2note_local_ok', '1');
+      showAppShell();
+    };
+
     // ---------- STATIC WIRING ----------
     document.getElementById('fab-new').onclick = () => openEditor(null, state.activeFilter === 'vault');
     document.getElementById('bento-all-card').onclick = () => { state.activeFilter = 'all'; render(); };
@@ -3279,23 +3469,19 @@
     };
 
     document.getElementById('btn-settings').onclick = () => {
-      document.getElementById('gh-repo').value = state.settings.ghRepo || '';
-      document.getElementById('gh-path').value = state.settings.ghPath || 'data.json';
-      document.getElementById('gh-token').value = state.settings.ghToken || '';
+      document.getElementById('settings-repo-display').textContent = state.settings.ghRepo ? state.settings.ghRepo : 'Not connected';
+      setSyncStatus(state.syncStatus);
       document.getElementById('gemini-key').value = state.settings.geminiKey || '';
       document.getElementById('settings-modal').classList.remove('hidden');
     };
-    ['gh-repo','gh-path','gh-token','gemini-key'].forEach((id) => {
-      document.getElementById(id).onchange = async () => {
-        state.settings.ghRepo = document.getElementById('gh-repo').value.trim();
-        state.settings.ghPath = document.getElementById('gh-path').value.trim() || 'data.json';
-        state.settings.ghToken = document.getElementById('gh-token').value.trim();
-        state.settings.geminiKey = document.getElementById('gemini-key').value.trim();
-        await saveAll();
-      };
-    });
-    document.getElementById('btn-gh-push').onclick = () => githubPush(false);
-    document.getElementById('btn-gh-pull').onclick = () => githubPull(false);
+    document.getElementById('gemini-key').onchange = async () => {
+      state.settings.geminiKey = document.getElementById('gemini-key').value.trim();
+      await saveAll(true);
+    };
+    document.getElementById('btn-open-connect').onclick = () => {
+      document.getElementById('settings-modal').classList.add('hidden');
+      showAuthScreen('');
+    };
     document.getElementById('btn-open-cats').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); openCatsModal(); };
     document.getElementById('btn-open-guide').onclick = () => { document.getElementById('settings-modal').classList.add('hidden'); renderGuide(); document.getElementById('guide-modal').classList.remove('hidden'); };
 
@@ -3520,14 +3706,22 @@
       showToast('Category saved');
     };
 
-    // Boot + Swipe Gestures + Service Worker
+    // Boot + Auth Check + Swipe Gestures + Service Worker
     (async () => {
       await loadAll();
       initSwipeGestures();
-      render();
-      if (state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
-        githubPull(true);
+      const hasCreds = Boolean(state.settings.ghRepo && state.settings.ghToken);
+      const localOk = localStorage.getItem('a2note_local_ok') === '1';
+
+      if (hasCreds) {
+        showAppShell();
+        if (navigator.onLine) githubPull(true);
+      } else if (localOk) {
+        showAppShell();
+      } else {
+        showAuthScreen('');
       }
+
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && state.settings.ghRepo && state.settings.ghToken && navigator.onLine) {
           githubPull(true);
