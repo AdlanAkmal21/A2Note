@@ -2709,7 +2709,7 @@
       ` : '';
 
       return `
-        <article class="note-card">
+        <article class="note-card" data-edit="${n.id}" style="cursor:pointer;">
           <div class="note-meta-top">
             <div class="note-chips">
               <span class="chip cat">${esc(getCatName(n.category))}</span>
@@ -2936,7 +2936,7 @@
     }
 
     function attemptCloseEditor() {
-      const hasText = document.getElementById('ed-title').value.trim() || document.getElementById('ed-body').value.trim();
+      const hasText = document.getElementById('ed-title').value.trim() || document.getElementById('ed-body').value.trim() || edImages.length > 0;
       if (editorDirty && hasText) {
         document.getElementById('discard-guard').classList.remove('hidden');
         return false;
@@ -2967,14 +2967,37 @@
 
     function renderEditorThumbs() {
       const wrap = document.getElementById('ed-thumbs');
-      wrap.innerHTML = edImages.map((src, i) => `
+      wrap.innerHTML = edImages.map((src, i) => {
+        const isData = src && src.startsWith('data:');
+        const memSrc = !isData ? photoCacheMem.get(src) : null;
+        const imgSrc = isData ? src : (memSrc || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+        return `
         <div class="editor-thumb">
-          <img src="${src}" alt="Attachment ${i + 1}" />
+          <img src="${imgSrc}" data-thumb-idx="${i}" alt="Attachment ${i + 1}" style="${!isData && !memSrc ? 'background:#F1F5F9;' : ''}" />
           <button type="button" data-rm-img="${i}">&times;</button>
         </div>
-      `).join('');
+      `;
+      }).join('');
       wrap.querySelectorAll('[data-rm-img]').forEach((btn) => {
-        btn.onclick = () => { edImages.splice(+btn.dataset.rmImg, 1); editorDirty = true; renderEditorThumbs(); };
+        btn.onclick = (ev) => { ev.stopPropagation(); edImages.splice(+btn.dataset.rmImg, 1); editorDirty = true; renderEditorThumbs(); };
+      });
+      wrap.querySelectorAll('img[data-thumb-idx]').forEach((img) => {
+        const i = +img.dataset.thumbIdx;
+        const src = edImages[i];
+        img.onclick = async () => {
+          const full = src && src.startsWith('data:') ? src : await ghFetchPhoto(src);
+          if (full) {
+            document.getElementById('lightbox-img').src = full;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+          } else {
+            showToast('Could not load photo (check connection)');
+          }
+        };
+        if (src && !src.startsWith('data:') && !photoCacheMem.has(src)) {
+          ghFetchPhoto(src).then((resolved) => {
+            if (resolved && img.isConnected) img.src = resolved;
+          });
+        }
       });
     }
 
@@ -3054,13 +3077,15 @@
     }
 
     async function handleFiles(files) {
-      if (!files || !files.length) return;
-      for (const f of files) {
+      const fileArr = files ? Array.from(files) : [];
+      if (!fileArr.length) return;
+      let added = 0;
+      for (const f of fileArr) {
         const reader = new FileReader();
         await new Promise((resolve) => {
           reader.onload = async (e) => {
             const compressed = await compressImageDataUrl(e.target.result);
-            if (compressed) edImages.push(compressed);
+            if (compressed) { edImages.push(compressed); added++; }
             resolve();
           };
           reader.onerror = () => resolve();
@@ -3069,7 +3094,7 @@
       }
       editorDirty = true;
       renderEditorThumbs();
-      showToast(`Attached ${files.length} photo${files.length > 1 ? 's' : ''}`);
+      if (added > 0) showToast(`Attached ${added} photo${added > 1 ? 's' : ''}`);
     }
 
     async function openLiveCamera() {
@@ -3260,6 +3285,7 @@
 
     // ---------- GLOBAL EVENT DELEGATION ----------
     document.addEventListener('click', async (e) => {
+      if (e.target.closest('a, input, textarea, select, .thread-add-row')) return;
       const el = e.target.closest('[data-close],[data-radar-done],[data-radar-snooze],[data-edit],[data-toggle-task],[data-pin],[data-reply-toggle],[data-reply-send],[data-del-thread],[data-delete],[data-open-img],[data-copy],[data-reveal],[data-edit-vault],[data-del-vault],[data-fmt]');
       if (!el) return;
 
@@ -3566,8 +3592,8 @@
     };
     document.getElementById('btn-take-photo').onclick = openLiveCamera;
     document.getElementById('btn-upload-photo').onclick = () => document.getElementById('input-upload').click();
-    document.getElementById('input-camera').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
-    document.getElementById('input-upload').onchange = (e) => { handleFiles(e.target.files); e.target.value = ''; };
+    document.getElementById('input-camera').onchange = (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; handleFiles(fl); };
+    document.getElementById('input-upload').onchange = (e) => { const fl = Array.from(e.target.files || []); e.target.value = ''; handleFiles(fl); };
 
     document.getElementById('btn-camera-close').onclick = stopLiveCamera;
     document.getElementById('btn-camera-fallback').onclick = () => { stopLiveCamera(); document.getElementById('input-camera').click(); };
@@ -3594,7 +3620,7 @@
       const hasRem = document.getElementById('ed-has-reminder').checked;
       const hasChk = document.getElementById('ed-has-checklist').checked;
       const cleanTasks = hasChk ? edTasks.filter((t) => t.text.trim()) : [];
-      if (!title && !body && !cleanTasks.length) return showToast('Add a title, note, or task first');
+      if (!title && !body && !cleanTasks.length && !edImages.length) return showToast('Add a title, note, task, or photo first');
 
       if (category === 'vault') {
         if (!vaultUnlocked || !vaultKey) return showToast('Unlock Vault first');
