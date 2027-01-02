@@ -883,19 +883,33 @@
       border-radius: 8px;
     }
 
-    /* Photo Chips */
-    .img-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-    .img-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
-      border-radius: 10px;
+    /* Full-width Stacked Photos */
+    .img-chips { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .note-img-card {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
       border: 1px solid var(--line);
       background: #F8FAFC;
-      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .note-img-el {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      object-fit: cover;
+      background: #F1F5F9;
+    }
+    .note-img-caption {
+      padding: 7px 10px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
+      color: var(--muted);
+      border-top: 1px solid var(--line-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Threads */
@@ -2668,6 +2682,23 @@
       }
 
       container.innerHTML = `<div class="note-list">${list.map(renderNoteCard).join('')}</div>`;
+      container.querySelectorAll('img[data-feed-img]').forEach((img) => {
+        const [nid, idxStr] = img.dataset.feedImg.split('|');
+        const n = state.notes.find((x) => x.id === nid);
+        const im = n?.images?.[+idxStr];
+        if (im && !im.startsWith('data:') && !photoCacheMem.has(im)) {
+          ghFetchPhoto(im).then((resolved) => {
+            if (resolved && img.isConnected) img.src = resolved;
+          });
+        }
+      });
+    }
+
+    function getImageDisplayName(im, idx) {
+      if (!im) return `Image ${idx + 1}`;
+      if (im.startsWith('data:')) return `Image ${idx + 1}`;
+      const parts = im.split('/');
+      return parts[parts.length - 1] || `Image ${idx + 1}`;
     }
 
     function renderNoteCard(n) {
@@ -2693,7 +2724,18 @@
 
       const imgsHtml = (n.images || []).length ? `
         <div class="img-chips">
-          ${n.images.map((im, idx) => `<button class="img-chip" data-open-img="${n.id}|${idx}">IMG ${idx + 1}</button>`).join('')}
+          ${n.images.map((im, idx) => {
+            const fname = getImageDisplayName(im, idx);
+            const isData = im && im.startsWith('data:');
+            const memSrc = !isData ? photoCacheMem.get(im) : null;
+            const imgSrc = isData ? im : (memSrc || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');
+            return `
+              <div class="note-img-card" data-open-img="${n.id}|${idx}">
+                <img class="note-img-el" src="${imgSrc}" data-feed-img="${n.id}|${idx}" alt="${esc(fname)}" loading="lazy" />
+                <div class="note-img-caption">${esc(fname)}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
       ` : '';
 
